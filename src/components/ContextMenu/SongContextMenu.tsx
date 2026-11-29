@@ -14,6 +14,7 @@ interface SongContextMenuProps {
   song: Song;
   position: MenuPosition;
   triggerRef: RefObject<HTMLButtonElement | null>;
+  menuRef?: RefObject<HTMLDivElement | null>;
   onClose?: () => void;
   onDeleteSongFromPlaylist?: (id: string) => void;
   onDeleteSong?: (id: string) => void;
@@ -23,12 +24,14 @@ export function SongContextMenu({
   song,
   position,
   triggerRef,
+  menuRef,
   onClose,
   onDeleteSongFromPlaylist,
   onDeleteSong,
 }: SongContextMenuProps) {
   const [isPlaylistSubmenuOpen, setIsPlaylistSubmenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const localMenuRef = useRef<HTMLDivElement>(null);
+  const resolvedMenuRef = menuRef ?? localMenuRef;
 
   const close = () => {
     onClose?.();
@@ -38,7 +41,7 @@ export function SongContextMenu({
   useEffect(() => {
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
-      const isInsideMenu = menuRef.current?.contains(target);
+      const isInsideMenu = resolvedMenuRef.current?.contains(target);
       const isTrigger = triggerRef.current?.contains(target);
 
       if (!isInsideMenu && !isTrigger) onClose?.();
@@ -46,11 +49,11 @@ export function SongContextMenu({
 
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [onClose, triggerRef]);
+  }, [onClose, triggerRef, resolvedMenuRef]);
 
   return (
     <div
-      ref={menuRef}
+      ref={resolvedMenuRef}
       className="sm:text-medium shadow-card fixed z-60 -translate-x-full -translate-y-3/4 rounded-xl border border-white bg-gray-100 p-2 text-xs"
       style={{ top: position.top, left: position.left }}
       onMouseLeave={() => setIsPlaylistSubmenuOpen(false)}

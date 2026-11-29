@@ -1,28 +1,82 @@
-import { useEffect } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { SearchData } from "./SearchData";
 import type { SearchResult } from "../../api/search/searchResult";
+import { SONG_STATUS } from "../../api/song/songStatus";
+import type { Song, SongSearchResult } from "../../api/song/song";
 
 const imageUrl = (id: string) => `https://picsum.photos/seed/${id}/300/300`;
+
+const mapSearchSongResultToSong = (result: SongSearchResult): Song => ({
+  id: result.id,
+  title: result.title,
+  album: "",
+  author: result.author,
+  status: SONG_STATUS.Approved, // api sends only approved songs in search
+  authorId: 0,
+  isAuthor: false,
+  duration: "",
+  audioUrl: result.audioUrl,
+  coverUrl: result.coverUrl,
+});
 
 interface SearchResultProps {
   searchResult: SearchResult;
   onClick: (id: string) => void;
   onClose: () => void;
+  contextMenuRef: RefObject<HTMLDivElement | null>;
 }
 
 export function SearchResult({
   searchResult,
   onClick,
   onClose,
+  contextMenuRef,
 }: SearchResultProps) {
+  const [openMenuSongId, setOpenMenuSongId] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const closeMenu = useCallback(() => setOpenMenuSongId(null), []);
+
+  const toggleMenu = (id: string) =>
+    setOpenMenuSongId((current) => (current === id ? null : id));
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (openMenuSongId) closeMenu();
+        else onClose();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [onClose, openMenuSongId, closeMenu]);
+
+  useEffect(() => {
+    if (!openMenuSongId) return;
+
+    const handleScroll = (e: Event) => {
+      if (scrollRef.current?.contains(e.target as Node)) {
+        closeMenu();
+      }
+    };
+
+    // Element scroll doesn't bubble, so listen in capture phase.
+    // contains() keeps playlist submenu scroll from closing the menu.
+    document.addEventListener("scroll", handleScroll, true);
+    window.addEventListener("resize", closeMenu);
+
+    return () => {
+      document.removeEventListener("scroll", handleScroll, true);
+      window.removeEventListener("resize", closeMenu);
+    };
+  }, [openMenuSongId, closeMenu]);
 
   const hasResults =
     searchResult.songs.length > 0 ||
@@ -30,11 +84,15 @@ export function SearchResult({
     searchResult.users.length > 0;
 
   return (
-    <div className="absolute top-full left-1/2 z-10 mt-1 w-1/2 -translate-x-1/2 overflow-hidden rounded-2xl bg-white shadow-md sm:left-0 sm:w-full sm:translate-x-0">
-      <div className="flex max-h-48 min-h-20 scrollbar-thin flex-col gap-1 overflow-y-auto py-2 pr-1 pl-1">
+    <div className="absolute top-full left-1/2 z-10 mt-1 w-3/4 -translate-x-1/2 overflow-hidden rounded-2xl bg-white shadow-md sm:left-0 sm:w-full sm:translate-x-0">
+      <div
+        ref={scrollRef}
+        className="flex max-h-48 min-h-20 scrollbar-thin flex-col gap-1 overflow-y-auto py-2 pr-1 pl-1"
+      >
         {!hasResults && (
           <div className="mt-auto self-center p-2">No results found</div>
         )}
+
         {searchResult.songs.map((song) => (
           <SearchData
             key={song.id}
@@ -44,8 +102,14 @@ export function SearchResult({
             subtitle={song.author}
             description="song"
             onClick={onClick}
+            isMenuOpen={openMenuSongId === song.id}
+            onToggleMenu={toggleMenu}
+            onCloseMenu={closeMenu}
+            song={mapSearchSongResultToSong(song)}
+            contextMenuRef={contextMenuRef}
           />
         ))}
+
         {searchResult.playlists.map((playlist) => (
           <SearchData
             key={playlist.id}
@@ -57,6 +121,7 @@ export function SearchResult({
             onClick={onClick}
           />
         ))}
+
         {searchResult.users.map((user) => (
           <SearchData
             key={user.id}

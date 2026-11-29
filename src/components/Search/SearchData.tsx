@@ -80,7 +80,7 @@ export function SearchData({
             ref={buttonRef}
             icon={EllipsisVertical}
             size="sm"
-            className="p-1"
+            className="p-1 focus:outline-none"
             aria-label="Song actions"
             onClick={handleToggleMenu}
           />

@@ -17,6 +17,7 @@ export function SearchInput({
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, DELAY_MS);
   const containerRef = useRef<HTMLDivElement>(null);
+  const contextMenuRef = useRef<HTMLDivElement>(null);
 
   const { data, error, isError } = useQuery(
     searchQuery.search(debouncedQuery.trim()),
@@ -26,10 +27,15 @@ export function SearchInput({
     if (!searchResultIsOpen) return;
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const isInsideContainer = containerRef.current?.contains(target);
+      const isInsideMenu = contextMenuRef.current?.contains(target);
+
+      if (!isInsideContainer && !isInsideMenu) {
         setSearchResultIsOpen(false);
       }
     };
+
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [searchResultIsOpen]);
@@ -61,6 +67,7 @@ export function SearchInput({
           searchResult={data}
           onClick={(id) => console.log(`id clicked: ${id}`)}
           onClose={() => setSearchResultIsOpen(false)}
+          contextMenuRef={contextMenuRef}
         />
       )}
     </div>

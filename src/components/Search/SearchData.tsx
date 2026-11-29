@@ -95,7 +95,7 @@ export function SearchData({
             song={song}
             position={menuPosition}
             triggerRef={buttonRef}
-            menuRef={contextMenuRef}
+            menuRef={contextMenuRef} //for 2 listeners(in input & contextMenu)
             onClose={onCloseMenu}
           />,
           document.body,

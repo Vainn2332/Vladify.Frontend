@@ -42,14 +42,14 @@ export function SearchResult({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        closeMenu();
-        onClose();
+        if (openMenuSongId) closeMenu();
+        else onClose();
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [onClose, openMenuSongId, closeMenu]);
 
   useEffect(() => {
     if (!openMenuSongId) return;

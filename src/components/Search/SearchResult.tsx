@@ -1,4 +1,10 @@
-import { useEffect, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { SearchData } from "./SearchData";
 import type { SearchResult } from "../../api/search/searchResult";
 import { SONG_STATUS } from "../../api/song/songStatus";
@@ -33,8 +39,9 @@ export function SearchResult({
   contextMenuRef,
 }: SearchResultProps) {
   const [openMenuSongId, setOpenMenuSongId] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const closeMenu = () => setOpenMenuSongId(null);
+  const closeMenu = useCallback(() => setOpenMenuSongId(null), []);
 
   const toggleMenu = (id: string) =>
     setOpenMenuSongId((current) => (current === id ? null : id));
@@ -54,15 +61,22 @@ export function SearchResult({
   useEffect(() => {
     if (!openMenuSongId) return;
 
-    //scroll with overflow-y-auto doesn't bubble so we focus on capture phase
-    document.addEventListener("scroll", closeMenu, true);
+    const handleScroll = (e: Event) => {
+      if (scrollRef.current?.contains(e.target as Node)) {
+        closeMenu();
+      }
+    };
+
+    // Element scroll doesn't bubble, so listen in capture phase.
+    // contains() keeps playlist submenu scroll from closing the menu.
+    document.addEventListener("scroll", handleScroll, true);
     window.addEventListener("resize", closeMenu);
 
     return () => {
-      document.removeEventListener("scroll", closeMenu, true);
+      document.removeEventListener("scroll", handleScroll, true);
       window.removeEventListener("resize", closeMenu);
     };
-  }, [openMenuSongId]);
+  }, [openMenuSongId, closeMenu]);
 
   const hasResults =
     searchResult.songs.length > 0 ||
@@ -71,7 +85,10 @@ export function SearchResult({
 
   return (
     <div className="absolute top-full left-1/2 z-10 mt-1 w-3/4 -translate-x-1/2 overflow-hidden rounded-2xl bg-white shadow-md sm:left-0 sm:w-full sm:translate-x-0">
-      <div className="flex max-h-48 min-h-20 scrollbar-thin flex-col gap-1 overflow-y-auto py-2 pr-1 pl-1">
+      <div
+        ref={scrollRef}
+        className="flex max-h-48 min-h-20 scrollbar-thin flex-col gap-1 overflow-y-auto py-2 pr-1 pl-1"
+      >
         {!hasResults && (
           <div className="mt-auto self-center p-2">No results found</div>
         )}

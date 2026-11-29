@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { SearchData } from "./SearchData";
 import type { SearchResult } from "../../api/search/searchResult";
 import { SONG_STATUS } from "../../api/song/songStatus";
+import type { Song, SongSearchResult } from "../../api/song/song";
 
 const imageUrl = (id: string) => `https://picsum.photos/seed/${id}/300/300`;
 
@@ -22,21 +23,46 @@ interface SearchResultProps {
   searchResult: SearchResult;
   onClick: (id: string) => void;
   onClose: () => void;
+  contextMenuRef: RefObject<HTMLDivElement | null>;
 }
 
 export function SearchResult({
   searchResult,
   onClick,
   onClose,
+  contextMenuRef,
 }: SearchResultProps) {
+  const [openMenuSongId, setOpenMenuSongId] = useState<string | null>(null);
+
+  const closeMenu = () => setOpenMenuSongId(null);
+
+  const toggleMenu = (id: string) =>
+    setOpenMenuSongId((current) => (current === id ? null : id));
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        closeMenu();
+        onClose();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
+
+  useEffect(() => {
+    if (!openMenuSongId) return;
+
+    //scroll with overflow-y-auto doesn't bubble so we focus on capture phase
+    document.addEventListener("scroll", closeMenu, true);
+    window.addEventListener("resize", closeMenu);
+
+    return () => {
+      document.removeEventListener("scroll", closeMenu, true);
+      window.removeEventListener("resize", closeMenu);
+    };
+  }, [openMenuSongId]);
 
   const hasResults =
     searchResult.songs.length > 0 ||
@@ -49,6 +75,7 @@ export function SearchResult({
         {!hasResults && (
           <div className="mt-auto self-center p-2">No results found</div>
         )}
+
         {searchResult.songs.map((song) => (
           <SearchData
             key={song.id}
@@ -58,9 +85,14 @@ export function SearchResult({
             subtitle={song.author}
             description="song"
             onClick={onClick}
+            isMenuOpen={openMenuSongId === song.id}
+            onToggleMenu={toggleMenu}
+            onCloseMenu={closeMenu}
             song={mapSearchSongResultToSong(song)}
+            contextMenuRef={contextMenuRef}
           />
         ))}
+
         {searchResult.playlists.map((playlist) => (
           <SearchData
             key={playlist.id}
@@ -72,6 +104,7 @@ export function SearchResult({
             onClick={onClick}
           />
         ))}
+
         {searchResult.users.map((user) => (
           <SearchData
             key={user.id}

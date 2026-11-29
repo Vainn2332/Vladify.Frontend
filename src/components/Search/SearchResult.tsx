@@ -1,8 +1,22 @@
 import { useEffect } from "react";
 import { SearchData } from "./SearchData";
 import type { SearchResult } from "../../api/search/searchResult";
+import { SONG_STATUS } from "../../api/song/songStatus";
 
 const imageUrl = (id: string) => `https://picsum.photos/seed/${id}/300/300`;
+
+const mapSearchSongResultToSong = (result: SongSearchResult): Song => ({
+  id: result.id,
+  title: result.title,
+  album: "",
+  author: result.author,
+  status: SONG_STATUS.Approved, // api sends only approved songs in search
+  authorId: 0,
+  isAuthor: false,
+  duration: "",
+  audioUrl: result.audioUrl,
+  coverUrl: result.coverUrl,
+});
 
 interface SearchResultProps {
   searchResult: SearchResult;
@@ -44,6 +58,7 @@ export function SearchResult({
             subtitle={song.author}
             description="song"
             onClick={onClick}
+            song={mapSearchSongResultToSong(song)}
           />
         ))}
         {searchResult.playlists.map((playlist) => (

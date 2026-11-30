@@ -1,3 +1,8 @@
+![CI](https://github.com/Vainn2332/Vladify.Frontend/actions/workflows/ci.yml/badge.svg)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
+[![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
 # Getting started
 
 Vladify.Frontend is a React 19 + TypeScript SPA built with Vite. Authentication is

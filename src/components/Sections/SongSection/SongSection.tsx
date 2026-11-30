@@ -20,10 +20,14 @@ export function SongSection({
 }: SongSectionProps) {
   const [openMenuSongId, setOpenMenuSongId] = useState<string | null>(null);
 
+  const closeMenu = () => setOpenMenuSongId(null);
+
+  const toggleMenu = (id: string) =>
+    setOpenMenuSongId((current) => (current === id ? null : id));
+
   useEffect(() => {
     if (!openMenuSongId) return;
 
-    const closeMenu = () => setOpenMenuSongId(null);
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeMenu();
     };
@@ -45,11 +49,6 @@ export function SongSection({
         No songs in this playlist.
       </div>
     );
-
-  const toggleMenu = (id: string) =>
-    setOpenMenuSongId((current) => (current === id ? null : id));
-
-  const closeMenu = () => setOpenMenuSongId(null);
 
   return (
     <table className="sm:text-medium w-full table-fixed overflow-hidden rounded-xl bg-white/85 text-left text-xs">

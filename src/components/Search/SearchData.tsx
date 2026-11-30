@@ -21,6 +21,7 @@ interface SearchDataProps {
   isMenuOpen?: boolean;
   onToggleMenu?: (id: string) => void;
   onCloseMenu?: () => void;
+  onCloseSearch?: () => void;
   song?: Song;
   contextMenuRef?: RefObject<HTMLDivElement | null>;
 }
@@ -31,6 +32,7 @@ interface SearchWrapperProps {
   children: React.ReactNode;
   onClick?: (id: string) => void;
   onCloseMenu?: () => void;
+  onCloseSearch?: () => void;
 }
 
 function SearchWrapper({
@@ -39,6 +41,7 @@ function SearchWrapper({
   children,
   onClick,
   onCloseMenu,
+  onCloseSearch,
 }: SearchWrapperProps) {
   const wrapperClassName =
     "flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left";
@@ -47,7 +50,10 @@ function SearchWrapper({
     <Link
       to={link}
       className={wrapperClassName}
-      onClick={() => onCloseMenu?.()}
+      onClick={() => {
+        onCloseMenu?.();
+        onCloseSearch?.();
+      }}
     >
       {children}
     </Link>
@@ -75,6 +81,7 @@ export function SearchData({
   isMenuOpen = false,
   onToggleMenu,
   onCloseMenu,
+  onCloseSearch,
   song,
   contextMenuRef,
 }: SearchDataProps) {
@@ -100,6 +107,7 @@ export function SearchData({
           link={linkUrl}
           onClick={onClick}
           onCloseMenu={onCloseMenu}
+          onCloseSearch={onCloseSearch}
         >
           <CoverImage alt="song image" url={imageUrl} size="xs" />
           <span className="flex min-w-0 flex-1 flex-col">

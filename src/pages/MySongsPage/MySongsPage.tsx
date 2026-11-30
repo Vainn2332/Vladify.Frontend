@@ -63,7 +63,7 @@ export function MySongsPage() {
         </button>
         <SongSection
           songs={songs}
-          onDelete={handleDeleteSong}
+          onDeleteSong={handleDeleteSong}
           onClick={handleClick}
           showStatus
         />

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { PlaylistHeader } from "../../components/PlaylistHeader/PlaylistHeader";
 import { SongSection } from "../../components/Sections/SongSection/SongSection";
-import type { Song } from "../../api/song/song";
 import { ConfirmModal } from "../../components/Modals/ConfirmModal/ConfirmModal";
 import { TextInputModal } from "../../components/Modals/TextInputModal";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
@@ -23,7 +22,6 @@ export function PlaylistPage() {
 }
 
 function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
-  const [songToDelete, setSongToDelete] = useState<Song | null>(null);
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
   const [isDeletePlaylistModalOpen, setIsDeletePlaylistModalOpen] =
     useState(false);
@@ -53,14 +51,14 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
     });
   };
 
-  const findSongToDelete = (id: string) =>
-    setSongToDelete(songs.find((s) => s.id === id) ?? null);
-
-  const handleDeleteConfirm = () =>
-    deleteSongFromPlaylist.mutate({
-      playlistId,
-      songId: songToDelete!.id,
-    });
+  const handleDeleteSongFromPlaylist = (songId: string) =>
+    deleteSongFromPlaylist.mutate(
+      {
+        playlistId,
+        songId: songId,
+      },
+      { onError: (error) => console.log(error) },
+    );
 
   //TODO: implement song playback when clicking on a song in the playlist
   const handleClick = (id: string) => {
@@ -87,23 +85,12 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
       <div className="mt-16">
         <SongSection
           songs={songs}
-          onDelete={data.isOwner ? findSongToDelete : undefined}
+          onDeleteSongFromPlaylist={
+            data.isOwner ? handleDeleteSongFromPlaylist : undefined
+          }
           onClick={handleClick}
         />
       </div>
-
-      {songToDelete && (
-        <ConfirmModal
-          message={
-            <>
-              Remove <b>{songToDelete.title}</b> from playlist?
-            </>
-          }
-          onClose={() => setSongToDelete(null)}
-          onConfirm={handleDeleteConfirm}
-          title="Delete song"
-        />
-      )}
 
       {isRenameModalOpen && (
         <TextInputModal

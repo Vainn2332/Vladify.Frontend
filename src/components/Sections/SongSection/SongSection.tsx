@@ -6,22 +6,28 @@ import type { Song } from "../../../api/song/song";
 interface SongSectionProps {
   songs: Song[];
   showStatus?: boolean;
-  onDelete?: (id: string) => void;
+  onDeleteSong?: (id: string) => void;
+  onDeleteSongFromPlaylist?: (songId: string) => void;
   onClick: (id: string) => void;
 }
 
 export function SongSection({
   songs,
   showStatus = false,
-  onDelete,
+  onDeleteSong,
+  onDeleteSongFromPlaylist,
   onClick,
 }: SongSectionProps) {
   const [openMenuSongId, setOpenMenuSongId] = useState<string | null>(null);
 
+  const closeMenu = () => setOpenMenuSongId(null);
+
+  const toggleMenu = (id: string) =>
+    setOpenMenuSongId((current) => (current === id ? null : id));
+
   useEffect(() => {
     if (!openMenuSongId) return;
 
-    const closeMenu = () => setOpenMenuSongId(null);
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeMenu();
     };
@@ -43,11 +49,6 @@ export function SongSection({
         No songs in this playlist.
       </div>
     );
-
-  const toggleMenu = (id: string) =>
-    setOpenMenuSongId((current) => (current === id ? null : id));
-
-  const closeMenu = () => setOpenMenuSongId(null);
 
   return (
     <table className="sm:text-medium w-full table-fixed overflow-hidden rounded-xl bg-white/85 text-left text-xs">
@@ -75,7 +76,8 @@ export function SongSection({
             isMenuOpen={openMenuSongId === song.id}
             onToggleMenu={toggleMenu}
             onCloseMenu={closeMenu}
-            onDeleteSong={onDelete}
+            onDeleteSong={onDeleteSong}
+            onDeleteSongFromPlaylist={onDeleteSongFromPlaylist}
           />
         ))}
       </tbody>

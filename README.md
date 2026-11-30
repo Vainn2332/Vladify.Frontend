@@ -2,7 +2,8 @@
 [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
 [![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=Vainn2332_Vladify.Frontend&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=Vainn2332_Vladify.Frontend)
+
 # Getting started
 
 Vladify.Frontend is a React 19 + TypeScript SPA built with Vite. Authentication is
@@ -17,7 +18,7 @@ run locally.
 
 ## 1. Install dependencies
 
-Run `npm install` 
+Run `npm install`
 
 ## 2. Configure environment variables
 
@@ -25,11 +26,11 @@ Create `.env` file and fill in the variables like in `.env.example`
 
 `.env` is gitignored — never commit it.
 
-| Variable | Description |
-| --- | --- |
-| `VITE_AUTH0_DOMAIN` | Auth0 tenant domain, e.g. `your-tenant.us.auth0.com`. Found under **Applications → your app → Settings → Domain**. |
-| `VITE_AUTH0_CLIENT_ID` | Client ID of the Auth0 **Single Page Application**. Same settings page. |
-| `VITE_AUTH0_AUDIENCE` | Identifier of the API the access token is requested for, e.g. `https://Vladify/musicAPI`. Must match the API identifier in Auth0 **exactly** — it's an identifier string, not a URL that gets called. |
+| Variable               | Description                                                                                                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_AUTH0_DOMAIN`    | Auth0 tenant domain, e.g. `your-tenant.us.auth0.com`. Found under **Applications → your app → Settings → Domain**.                                                                                    |
+| `VITE_AUTH0_CLIENT_ID` | Client ID of the Auth0 **Single Page Application**. Same settings page.                                                                                                                               |
+| `VITE_AUTH0_AUDIENCE`  | Identifier of the API the access token is requested for, e.g. `https://Vladify/musicAPI`. Must match the API identifier in Auth0 **exactly** — it's an identifier string, not a URL that gets called. |
 
 > **Note:** every `VITE_`-prefixed variable is inlined into the client bundle at
 > build time and is therefore visible to anyone who opens the app. Never put a
@@ -69,12 +70,12 @@ Opening `/` redirects you to `/login` until you're authenticated.
 
 ## Other scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the Vite dev server on port 5173 |
-| `npm run build` | Type-check with `tsc -b`, then build for production into `dist/` |
-| `npm run preview` | Serve the production build locally, also on port 5173 |
-| `npm run lint` | Run ESLint over the repo |
+| Command           | What it does                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `npm run dev`     | Start the Vite dev server on port 5173                           |
+| `npm run build`   | Type-check with `tsc -b`, then build for production into `dist/` |
+| `npm run preview` | Serve the production build locally, also on port 5173            |
+| `npm run lint`    | Run ESLint over the repo                                         |
 
 There is no test runner configured yet.
 

@@ -6,14 +6,16 @@ import type { Song } from "../../../api/song/song";
 interface SongSectionProps {
   songs: Song[];
   showStatus?: boolean;
-  onDelete?: (id: string) => void;
+  onDeleteSong?: (id: string) => void;
+  onDeleteSongFromPlaylist?: (songId: string) => void;
   onClick: (id: string) => void;
 }
 
 export function SongSection({
   songs,
   showStatus = false,
-  onDelete,
+  onDeleteSong,
+  onDeleteSongFromPlaylist,
   onClick,
 }: SongSectionProps) {
   const [openMenuSongId, setOpenMenuSongId] = useState<string | null>(null);
@@ -75,7 +77,8 @@ export function SongSection({
             isMenuOpen={openMenuSongId === song.id}
             onToggleMenu={toggleMenu}
             onCloseMenu={closeMenu}
-            onDeleteSong={onDelete}
+            onDeleteSong={onDeleteSong}
+            onDeleteSongFromPlaylist={onDeleteSongFromPlaylist}
           />
         ))}
       </tbody>

@@ -107,6 +107,7 @@ export function SearchResult({
             onCloseMenu={closeMenu}
             song={mapSearchSongResultToSong(song)}
             contextMenuRef={contextMenuRef}
+            onCloseSearch={onClose}
           />
         ))}
 
@@ -119,6 +120,8 @@ export function SearchResult({
             subtitle={playlist.authorName}
             description="playlist"
             onClick={onClick}
+            linkUrl={`/Playlists/${playlist.id}`}
+            onCloseSearch={onClose}
           />
         ))}
 
@@ -130,6 +133,7 @@ export function SearchResult({
             title={user.name}
             description="user"
             onClick={onClick}
+            onCloseSearch={onClose}
           />
         ))}
       </div>

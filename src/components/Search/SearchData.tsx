@@ -8,6 +8,7 @@ import {
   SongContextMenu,
   type MenuPosition,
 } from "../ContextMenu/SongContextMenu";
+import { Link } from "react-router-dom";
 
 interface SearchDataProps {
   id: string;
@@ -15,12 +16,58 @@ interface SearchDataProps {
   title: string;
   subtitle?: string;
   description?: string;
-  onClick: (id: string) => void;
+  onClick?: (id: string) => void;
+  linkUrl?: string;
   isMenuOpen?: boolean;
   onToggleMenu?: (id: string) => void;
   onCloseMenu?: () => void;
+  onCloseSearch?: () => void;
   song?: Song;
   contextMenuRef?: RefObject<HTMLDivElement | null>;
+}
+
+interface SearchWrapperProps {
+  id: string;
+  link?: string;
+  children: React.ReactNode;
+  onClick?: (id: string) => void;
+  onCloseMenu?: () => void;
+  onCloseSearch?: () => void;
+}
+
+function SearchWrapper({
+  id,
+  link,
+  children,
+  onClick,
+  onCloseMenu,
+  onCloseSearch,
+}: SearchWrapperProps) {
+  const wrapperClassName =
+    "flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left";
+
+  return link ? (
+    <Link
+      to={link}
+      className={wrapperClassName}
+      onClick={() => {
+        onCloseMenu?.();
+        onCloseSearch?.();
+      }}
+    >
+      {children}
+    </Link>
+  ) : (
+    <button
+      className={wrapperClassName}
+      onClick={() => {
+        onCloseMenu?.();
+        onClick?.(id);
+      }}
+    >
+      {children}
+    </button>
+  );
 }
 
 export function SearchData({
@@ -30,9 +77,11 @@ export function SearchData({
   subtitle,
   description,
   onClick,
+  linkUrl,
   isMenuOpen = false,
   onToggleMenu,
   onCloseMenu,
+  onCloseSearch,
   song,
   contextMenuRef,
 }: SearchDataProps) {
@@ -53,13 +102,12 @@ export function SearchData({
   return (
     <>
       <div className="hover:bg-primary/10 flex cursor-pointer items-center gap-2 rounded-lg p-2 transition-colors duration-150">
-        <button
-          type="button"
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
-          onClick={() => {
-            onCloseMenu?.();
-            onClick(id);
-          }}
+        <SearchWrapper
+          id={id}
+          link={linkUrl}
+          onClick={onClick}
+          onCloseMenu={onCloseMenu}
+          onCloseSearch={onCloseSearch}
         >
           <CoverImage alt="song image" url={imageUrl} size="xs" />
           <span className="flex min-w-0 flex-1 flex-col">
@@ -73,7 +121,7 @@ export function SearchData({
               {description}
             </span>
           )}
-        </button>
+        </SearchWrapper>
 
         {onToggleMenu && (
           <IconButton

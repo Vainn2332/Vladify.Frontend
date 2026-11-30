@@ -119,6 +119,7 @@ export function SearchResult({
             subtitle={playlist.authorName}
             description="playlist"
             onClick={onClick}
+            linkUrl={`/Playlists/${playlist.id}`}
           />
         ))}
 

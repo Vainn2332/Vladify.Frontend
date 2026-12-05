@@ -5,7 +5,7 @@ import { CoverImage } from "../CoverImage/CoverImage";
 interface PlaylistHeaderProps {
   headerImage: string;
   headerName: string;
-  metadata: React.ReactNode;
+  metadata?: React.ReactNode;
   onDelete?: () => void;
   onRename?: () => void;
 }

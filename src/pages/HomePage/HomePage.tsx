@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   CardSection,
   type CardSectionItem,
@@ -58,6 +59,7 @@ export function HomePage() {
         title="New Songs"
         items={NEW_SONGS}
         linkTemplate={(item) => `/tracks/${item.id}`}
+        action={<Link to="/NewSongs">See all</Link>}
       />
 
       <CardSection

@@ -5,6 +5,8 @@ const SONGS_QUERY_KEY = "songs";
 export const songKeys = {
   all: () => [SONGS_QUERY_KEY] as const,
   list: () => [...songKeys.all(), "list"] as const,
+  newSongs: (params: PaginationParams) =>
+    [...songKeys.list(), "new", params] as const,
   mySongs: (params: PaginationParams) =>
     [...songKeys.list(), "my", params] as const,
   userSongs: (authorId: string, params: PaginationParams) =>

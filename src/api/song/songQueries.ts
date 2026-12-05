@@ -10,6 +10,12 @@ export const songQueries = {
       queryFn: ({ signal }) => songRequests.getMySongs(params, signal),
     }),
 
+  newSongs: (params: PaginationParams) =>
+    queryOptions({
+      queryKey: songKeys.newSongs(params),
+      queryFn: ({ signal }) => songRequests.getAll(params, signal),
+    }),
+
   userSongs: (params: PaginationParams, authorId: string) =>
     queryOptions({
       queryKey: songKeys.userSongs(authorId, params),

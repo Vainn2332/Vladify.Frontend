@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft as LeftArrow,
+  ChevronRight as RightArrow,
+} from "lucide-react";
 import { Card } from "../../Card/Card";
 import "./CardSection.css";
+import { IconButton } from "../../Buttons/IconButton";
 
 export interface CardSectionItem {
   id: string;
@@ -23,6 +27,8 @@ const SCROLL_DIRECTION = {
   left: -1,
 } as const;
 
+const LEFT_PADDING_PX = 4;
+
 export function CardSection({
   title,
   items,
@@ -43,7 +49,7 @@ export function CardSection({
     const delta = section.scrollLeft + section.clientWidth;
     const rightScrollCorner = section.scrollWidth - 1;
 
-    setCanScrollLeft(section.scrollLeft > 1);
+    setCanScrollLeft(section.scrollLeft > LEFT_PADDING_PX);
     setCanScrollRight(delta < rightScrollCorner);
   }, []);
 
@@ -100,25 +106,19 @@ export function CardSection({
           </div>
 
           {canScrollLeft && (
-            <button
-              type="button"
+            <IconButton
+              icon={LeftArrow}
               onClick={() => scrollByPage("left")}
-              aria-label="Прокрутить влево"
-              className="text-primary shadow-card absolute top-1/2 left-1 z-10 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 transition hover:bg-white md:flex"
-            >
-              <ChevronLeft className="size-5" />
-            </button>
+              className="shadow-card absolute top-1/2 left-1 z-10 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 transition hover:bg-white md:flex"
+            />
           )}
 
           {canScrollRight && (
-            <button
-              type="button"
+            <IconButton
+              icon={RightArrow}
               onClick={() => scrollByPage("right")}
-              aria-label="Прокрутить вправо"
-              className="text-primary shadow-card absolute top-1/2 right-1 z-10 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 transition hover:bg-white md:flex"
-            >
-              <ChevronRight className="size-5" />
-            </button>
+              className="shadow-card absolute top-1/2 right-1 z-10 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 transition hover:bg-white md:flex"
+            ></IconButton>
           )}
         </div>
       )}

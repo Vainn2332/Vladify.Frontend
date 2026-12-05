@@ -18,6 +18,11 @@ interface CardSectionProps {
   placeholder?: React.ReactNode;
 }
 
+const SCROLL_DIRECTION = {
+  right: 1,
+  left: -1,
+} as const;
+
 export function CardSection({
   title,
   items,
@@ -28,40 +33,47 @@ export function CardSection({
   const itemsRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+
   const itemCount = items.length;
 
   const updateScrollState = useCallback(() => {
-    const el = itemsRef.current;
-    if (!el) return;
+    const section = itemsRef.current;
+    if (!section) return;
 
-    setCanScrollLeft(el.scrollLeft > 1);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    const delta = section.scrollLeft + section.clientWidth;
+    const rightScrollCorner = section.scrollWidth - 1;
+
+    setCanScrollLeft(section.scrollLeft > 1);
+    setCanScrollRight(delta < rightScrollCorner);
   }, []);
 
   useEffect(() => {
-    const el = itemsRef.current;
-    if (!el) return;
+    const section = itemsRef.current;
+    if (!section) return;
 
     updateScrollState();
 
-    el.addEventListener("scroll", updateScrollState, { passive: true });
+    section.addEventListener("scroll", updateScrollState, { passive: true });
     const resizeObserver = new ResizeObserver(updateScrollState);
-    resizeObserver.observe(el);
+    resizeObserver.observe(section);
 
     return () => {
-      el.removeEventListener("scroll", updateScrollState);
+      section.removeEventListener("scroll", updateScrollState);
       resizeObserver.disconnect();
     };
   }, [itemCount, updateScrollState]);
 
-  const scrollByPage = (direction: 1 | -1) => {
-    const el = itemsRef.current;
-    if (!el) return;
+  const scrollByPage = (direction: "right" | "left") => {
+    const section = itemsRef.current;
+    if (!section) return;
 
-    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: "smooth" });
+    section.scrollBy({
+      left: SCROLL_DIRECTION[direction] * section.clientWidth * 0.9,
+      behavior: "smooth",
+    });
   };
 
-  const isEmpty = items.length === 0;
+  const isEmpty = itemCount === 0;
 
   if (isEmpty && placeholder === undefined) return null;
 
@@ -90,9 +102,9 @@ export function CardSection({
           {canScrollLeft && (
             <button
               type="button"
-              onClick={() => scrollByPage(-1)}
+              onClick={() => scrollByPage("left")}
               aria-label="Прокрутить влево"
-              className="absolute top-1/2 left-1 z-10 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-primary shadow-card transition hover:bg-white md:flex"
+              className="text-primary shadow-card absolute top-1/2 left-1 z-10 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 transition hover:bg-white md:flex"
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -101,9 +113,9 @@ export function CardSection({
           {canScrollRight && (
             <button
               type="button"
-              onClick={() => scrollByPage(1)}
+              onClick={() => scrollByPage("right")}
               aria-label="Прокрутить вправо"
-              className="absolute top-1/2 right-1 z-10 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-primary shadow-card transition hover:bg-white md:flex"
+              className="text-primary shadow-card absolute top-1/2 right-1 z-10 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 transition hover:bg-white md:flex"
             >
               <ChevronRight className="size-5" />
             </button>

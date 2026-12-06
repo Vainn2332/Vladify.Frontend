@@ -31,6 +31,9 @@ export function Header() {
         >
           My Songs
         </Link>
+        <Link to={"/MyPlaylists"} className="hidden sm:inline">
+          Playlists
+        </Link>
         <Link to="/NewSongs">New</Link>
       </div>
 

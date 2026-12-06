@@ -6,35 +6,29 @@ import {
 
 const NEW_SONGS: CardSectionItem[] = [
   {
-    id: "track-2",
+    id: "long-title",
     title:
-      "Очень длинное название трека  текста с троеточием которое обрезается и не помещается в одну строку",
+      "Очень длинное название трека, которое обрезается и не помещается в одну строку",
     subtitle: "Известный Исполнитель",
-    imageUrl: "https://picsum.photos/seed/track2/300/300",
+    imageUrl: "https://picsum.photos/seed/long-title/300/300",
   },
   {
-    id: "track-3",
-    title: "Starboy",
-    subtitle: "The Weeknd, Daft Punk",
-    imageUrl: "https://picsum.photos/seed/track3/300/300",
+    id: "nochnoy-gorod",
+    title: "Полуночный город",
+    subtitle: "Ночные Собаки",
+    imageUrl: "https://picsum.photos/seed/nochnoy-gorod/300/300",
   },
   {
-    id: "track-4",
-    title: "Blinding Lights",
-    subtitle: "The Weeknd",
-    imageUrl: "https://picsum.photos/seed/track4/300/300",
+    id: "midnight-drive",
+    title: "Midnight Drive",
+    subtitle: "Neon Waves",
+    imageUrl: "https://picsum.photos/seed/midnight-drive/300/300",
   },
   {
-    id: "track-5",
-    title: "Blinding Lights",
-    subtitle: "The Weeknd",
-    imageUrl: "https://picsum.photos/seed/track4/300/300",
-  },
-  {
-    id: "track-6",
-    title: "Blinding Lights",
-    subtitle: "The Weeknd",
-    imageUrl: "https://picsum.photos/seed/track6/300/300",
+    id: "kilometry",
+    title: "Километры",
+    subtitle: "Земфира",
+    imageUrl: "https://picsum.photos/seed/kilometry/300/300",
   },
 ];
 const PLAYLISTS: CardSectionItem[] = [

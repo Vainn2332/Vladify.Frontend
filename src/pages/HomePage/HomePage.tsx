@@ -1,66 +1,115 @@
 import { Link } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   CardSection,
   type CardSectionItem,
 } from "../../components/Sections/CardSection/CardSection";
+import { songQueries } from "../../api/song/songQueries";
+import { playlistQueries } from "../../api/playlist/playlistQueries";
+import type { Song } from "../../api/song/song";
+import type { Playlist } from "../../api/playlist/playlist";
+import { playlistMutations } from "../../api/playlist/playlistMutations";
+import { IconButton } from "../../components/Buttons/IconButton";
+import { CirclePlus } from "lucide-react";
+import { useState } from "react";
+import { TextInputModal } from "../../components/Modals/TextInputModal";
 
-const NEW_SONGS: CardSectionItem[] = [
-  {
-    id: "long-title",
-    title:
-      "Очень длинное название трека, которое обрезается и не помещается в одну строку",
-    subtitle: "Известный Исполнитель",
-    imageUrl: "https://picsum.photos/seed/long-title/300/300",
-  },
-  {
-    id: "nochnoy-gorod",
-    title: "Полуночный город",
-    subtitle: "Ночные Собаки",
-    imageUrl: "https://picsum.photos/seed/nochnoy-gorod/300/300",
-  },
-  {
-    id: "midnight-drive",
-    title: "Midnight Drive",
-    subtitle: "Neon Waves",
-    imageUrl: "https://picsum.photos/seed/midnight-drive/300/300",
-  },
-  {
-    id: "kilometry",
-    title: "Километры",
-    subtitle: "Земфира",
-    imageUrl: "https://picsum.photos/seed/kilometry/300/300",
-  },
-];
-const PLAYLISTS: CardSectionItem[] = [
-  {
-    id: "playlist-1",
-    title: "Chill Vibes",
-    subtitle: "Relaxing tunes for your day",
-    imageUrl: "https://picsum.photos/seed/playlist1/300/300",
-  },
-  {
-    id: "playlist-2",
-    title: "Workout Hits",
-    subtitle: "Get pumped with these tracks",
-    imageUrl: "https://picsum.photos/seed/playlist2/300/300",
-  },
-];
+const NEW_SONG_ITEMS = 25;
+const PLAYLIST_ITEMS = 20;
+
+function songToCardItem(song: Song): CardSectionItem {
+  return {
+    id: song.id,
+    title: song.title,
+    subtitle: song.author,
+    imageUrl: song.coverUrl,
+  };
+}
+
+function playlistToCardItem(playlist: Playlist): CardSectionItem {
+  return {
+    id: playlist.id,
+    title: playlist.name,
+    subtitle: playlist.authorName,
+    imageUrl: `https://picsum.photos/seed/${playlist.id}/300/300`,
+  };
+}
+
+function getPlaceholder(
+  isPending: boolean,
+  isError: boolean,
+  emptyText: string,
+) {
+  if (isPending) return "Loading...";
+  if (isError) return "Failed to load";
+
+  return emptyText;
+}
 
 export function HomePage() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const newSongs = useQuery(
+    songQueries.newSongs({ pageNumber: 1, pageSize: NEW_SONG_ITEMS }),
+  );
+  const playlists = useQuery(
+    playlistQueries.page({ pageNumber: 1, pageSize: PLAYLIST_ITEMS }),
+  );
+  const createPlaylist = useMutation(playlistMutations.create);
+
+  const handleCreatePlaylist = (title: string) =>
+    createPlaylist.mutate(
+      { name: title },
+      {
+        onError: (error) => console.error("Failed to create playlist:", error),
+      },
+    );
+
+  if (newSongs.error || playlists.error)
+    console.log("smth went wrong ", newSongs.error, playlists.error);
+
   return (
     <>
       <CardSection
         title="New Songs"
-        items={NEW_SONGS}
+        items={(newSongs.data?.data ?? []).map(songToCardItem)}
         linkTemplate={(item) => `/tracks/${item.id}`}
         action={<Link to="/NewSongs">See all</Link>}
+        placeholder={getPlaceholder(
+          newSongs.isPending,
+          newSongs.isError,
+          "No songs yet",
+        )}
       />
 
       <CardSection
         title="My Playlists"
-        items={PLAYLISTS}
-        linkTemplate={(item) => `/tracks/${item.id}`}
+        items={(playlists.data?.data ?? []).map(playlistToCardItem)}
+        linkTemplate={(item) => `/playlists/${item.id}`}
+        action={
+          <IconButton
+            icon={CirclePlus}
+            size="lg"
+            onClick={() => setIsModalOpen(true)}
+            className="cursor-pointer hover:opacity-90"
+          />
+        }
+        placeholder={getPlaceholder(
+          playlists.isPending,
+          playlists.isError,
+          "Create your first playlist",
+        )}
       />
+
+      {isModalOpen && (
+        <TextInputModal
+          title="Create playlist"
+          placeholder="Playlist name"
+          submitLabel="Create"
+          onClose={() => setIsModalOpen(false)}
+          onSubmit={handleCreatePlaylist}
+        />
+      )}
     </>
   );
 }

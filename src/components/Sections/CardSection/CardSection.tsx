@@ -87,7 +87,7 @@ export function CardSection({
     <section>
       <div className="flex items-center gap-2">
         <p className="card-section__title">{title}</p>
-        <span className="card-section__action">{action}</span>
+        <span className="card-section__action text-gray-400">{action}</span>
       </div>
       {isEmpty ? (
         placeholder

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   CardSection,
   type CardSectionItem,
@@ -8,6 +8,11 @@ import { songQueries } from "../../api/song/songQueries";
 import { playlistQueries } from "../../api/playlist/playlistQueries";
 import type { Song } from "../../api/song/song";
 import type { Playlist } from "../../api/playlist/playlist";
+import { playlistMutations } from "../../api/playlist/playlistMutations";
+import { IconButton } from "../../components/Buttons/IconButton";
+import { CirclePlus } from "lucide-react";
+import { useState } from "react";
+import { TextInputModal } from "../../components/Modals/TextInputModal";
 
 const NEW_SONG_ITEMS = 25;
 const PLAYLIST_ITEMS = 20;
@@ -42,12 +47,23 @@ function getPlaceholder(
 }
 
 export function HomePage() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const newSongs = useQuery(
     songQueries.newSongs({ pageNumber: 1, pageSize: NEW_SONG_ITEMS }),
   );
   const playlists = useQuery(
     playlistQueries.page({ pageNumber: 1, pageSize: PLAYLIST_ITEMS }),
   );
+  const createPlaylist = useMutation(playlistMutations.create);
+
+  const handleCreatePlaylist = (title: string) =>
+    createPlaylist.mutate(
+      { name: title },
+      {
+        onError: (error) => console.error("Failed to create playlist:", error),
+      },
+    );
 
   if (newSongs.error || playlists.error)
     console.log("smth went wrong ", newSongs.error, playlists.error);
@@ -70,12 +86,30 @@ export function HomePage() {
         title="My Playlists"
         items={(playlists.data?.data ?? []).map(playlistToCardItem)}
         linkTemplate={(item) => `/playlists/${item.id}`}
+        action={
+          <IconButton
+            icon={CirclePlus}
+            size="lg"
+            onClick={() => setIsModalOpen(true)}
+            className="cursor-pointer hover:opacity-90"
+          />
+        }
         placeholder={getPlaceholder(
           playlists.isPending,
           playlists.isError,
-          "No playlists yet",
+          "Create your first playlist",
         )}
       />
+
+      {isModalOpen && (
+        <TextInputModal
+          title="Create playlist"
+          placeholder="Playlist name"
+          submitLabel="Create"
+          onClose={() => setIsModalOpen(false)}
+          onSubmit={handleCreatePlaylist}
+        />
+      )}
     </>
   );
 }

@@ -1,27 +1,52 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { AddSongDto, Song } from "../../api/song/song";
 import { PlaylistHeader } from "../../components/PlaylistHeader/PlaylistHeader";
 import { HEADER_IMAGE_URL } from "../../constants/urls";
 import { songQueries } from "../../api/song/songQueries";
-import { usePagination } from "../../hooks/usePagination";
+import { useInfiniteScroll } from "../../hooks/useInfiniteScroll";
 import { songMutations } from "../../api/song/songMutations";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { SongSection } from "../../components/Sections/SongSection/SongSection";
 import { ConfirmModal } from "../../components/Modals/ConfirmModal/ConfirmModal";
 import { CreateSongModal } from "../../components/Modals/CreateSongModal/CreateSongModal";
 
+const PAGE_SIZE = 20;
+
 export function MySongsPage() {
   const [songToDelete, setSongToDelete] = useState<Song | null>(null);
   const [isCreateSongModalOpen, setIsCreateSongModalOpen] = useState(false);
-  const { pageNumber, pageSize } = usePagination();
 
   const {
-    data: response,
+    data,
     isPending,
     isError,
-  } = useQuery(songQueries.mySongs({ pageNumber, pageSize }));
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useInfiniteQuery(songQueries.mySongsInfinite(PAGE_SIZE));
   const deleteSong = useMutation(songMutations.delete);
   const createSong = useMutation(songMutations.create);
+
+  const canLoadMore =
+    hasNextPage && !isFetchingNextPage && !isFetchNextPageError;
+
+  //after checking "isPending & isError" isFetchNextPageError sets as "never"
+  // but it still might occur,so we set it to bool explicitly
+  const canRetryNextPage: boolean = isFetchNextPageError;
+
+  const handleFetchNextPage = () =>
+    fetchNextPage().catch((error) => {
+      console.error("Failed to load next page", error);
+    });
+
+  const loadMore = useCallback(() => {
+    if (!canLoadMore) return;
+
+    handleFetchNextPage();
+  }, [canLoadMore, fetchNextPage]);
+
+  const sentinelRef = useInfiniteScroll(loadMore, canLoadMore);
 
   const handleCreateSong = (dto: AddSongDto) =>
     createSong.mutate(dto, {
@@ -29,9 +54,9 @@ export function MySongsPage() {
     });
 
   if (isPending) return <p>Loading...</p>;
-  if (isError || !response) return <p>Error loading page.</p>;
+  if (isError) return <p>Error loading page.</p>;
 
-  const songs = response.data ?? [];
+  const songs = data.pages.flatMap((page) => page.data);
 
   const handleDeleteSong = (id: string) => {
     const song = songs.find((s) => s.id === id);
@@ -51,7 +76,7 @@ export function MySongsPage() {
           headerName="My songs"
           metadata={
             <div className="list-inside list-disc">
-              <li> {songs.length} songs</li>
+              <li> maybe you should post a new one?</li>
             </div>
           }
         />
@@ -67,6 +92,21 @@ export function MySongsPage() {
           onClick={handleClick}
           showStatus
         />
+
+        <div ref={sentinelRef} className="h-px w-full" />
+
+        {isFetchingNextPage && (
+          <p className="text-center text-sm text-black/50">Loading more...</p>
+        )}
+        {canRetryNextPage && (
+          <button
+            type="button"
+            className="cursor-pointer self-center rounded-lg px-2 ring-1 ring-black/20 hover:bg-black/5"
+            onClick={() => handleFetchNextPage()}
+          >
+            Retry
+          </button>
+        )}
       </div>
 
       {isCreateSongModalOpen && (

@@ -3,7 +3,6 @@ import { HomePage } from "./pages/HomePage/HomePage";
 import { LoginPage } from "./pages/LoginPage/LoginPage";
 import { ProtectedRoute } from "./components/Auth/ProtectedRoute";
 import { MainLayout } from "./components/Layout/MainLayout";
-import { MyPlaylistsPage } from "./pages/MyPlaylistsPage/MyPlaylistsPage";
 import { PlaylistPage } from "./pages/PlaylistPage/PlaylistPage";
 import { MySongsPage } from "./pages/MySongsPage/MySongsPage";
 import { NewSongsPage } from "./pages/NewSongsPage/NewSongsPage";
@@ -18,10 +17,6 @@ export const router = createBrowserRouter([
           {
             path: "/",
             element: <HomePage />,
-          },
-          {
-            path: "/MyPlaylists",
-            element: <MyPlaylistsPage />,
           },
           {
             path: "/Playlists/:playlistId?",

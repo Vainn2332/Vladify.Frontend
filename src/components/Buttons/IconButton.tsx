@@ -23,7 +23,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`flex cursor-pointer items-center ${className}`}
+      className={`flex cursor-pointer items-center justify-center ${className ?? ""}`}
       {...props}
     >
       <Icon

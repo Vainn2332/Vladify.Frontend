@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { PlaylistHeader } from "../../components/PlaylistHeader/PlaylistHeader";
 import { SongSection } from "../../components/Sections/SongSection/SongSection";
 import { ConfirmModal } from "../../components/Modals/ConfirmModal/ConfirmModal";
 import { TextInputModal } from "../../components/Modals/TextInputModal";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { playlistQueries } from "../../api/playlist/playlistQueries";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { playlistMutations } from "../../api/playlist/playlistMutations";
 import { HEADER_IMAGE_URL } from "../../constants/urls";
+import { useInfiniteScroll } from "../../hooks/useInfiniteScroll";
+
+const PAGE_SIZE = 20;
 
 interface PlaylistPageContentProps {
   playlistId: string;
@@ -31,16 +34,49 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
   const { data, isPending, isError } = useQuery(
     playlistQueries.detail(playlistId),
   );
+  const {
+    data: songsData,
+    isPending: areSongsPending,
+    isError: areSongsError,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useInfiniteQuery(playlistQueries.songsInfinite(playlistId, PAGE_SIZE));
   const renamePlaylist = useMutation(playlistMutations.rename);
   const deletePlaylist = useMutation(playlistMutations.delete);
   const deleteSongFromPlaylist = useMutation(
     playlistMutations.removeSongFromPlaylist,
   );
 
-  if (isPending) return <p>Loading...</p>;
-  if (isError || !data) return <p>Error loading playlist.</p>;
+  const canLoadMore =
+    hasNextPage && !isFetchingNextPage && !isFetchNextPageError;
 
-  const songs = data?.songs ?? [];
+  //after checking "isPending & isError" isFetchNextPageError sets as "never"
+  // but it still might occur,so we set it to bool explicitly
+  const canRetryNextPage: boolean = isFetchNextPageError;
+
+  const handleFetchNextPage = useCallback(
+    () =>
+      fetchNextPage().catch((error) => {
+        console.error("Failed to load next page", error);
+      }),
+    [fetchNextPage],
+  );
+
+  const loadMore = useCallback(() => {
+    if (!canLoadMore) return;
+
+    void handleFetchNextPage();
+  }, [canLoadMore, handleFetchNextPage]);
+
+  const sentinelRef = useInfiniteScroll(loadMore, canLoadMore);
+
+  if (isPending || areSongsPending) return <p>Loading...</p>;
+  if (isError || areSongsError || !data || !songsData)
+    return <p>Error loading playlist.</p>;
+
+  const songs = songsData.pages.flatMap((page) => page.data);
 
   const handleRename = (name: string) =>
     renamePlaylist.mutate({ id: playlistId, name });
@@ -73,7 +109,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
         metadata={
           <div className="list-inside list-disc">
             <li> {data.authorName}</li>
-            <li> {songs.length} songs</li>
+            <li> {songs.length} songs loaded</li>
           </div>
         }
         onDelete={
@@ -82,7 +118,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
         onRename={data.isOwner ? () => setIsRenameModalOpen(true) : undefined}
       />
 
-      <div className="mt-16">
+      <div className="mt-16 flex flex-col gap-4">
         <SongSection
           songs={songs}
           onDeleteSongFromPlaylist={
@@ -90,6 +126,23 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
           }
           onClick={handleClick}
         />
+
+        <div ref={sentinelRef} className="h-px w-full" />
+
+        {isFetchingNextPage && (
+          <p className="text-center text-sm text-black/50">Loading more...</p>
+        )}
+        {canRetryNextPage && (
+          <button
+            type="button"
+            className="cursor-pointer self-center rounded-lg px-2 ring-1 ring-black/20 hover:bg-black/5"
+            onClick={() => {
+              void handleFetchNextPage();
+            }}
+          >
+            Retry
+          </button>
+        )}
       </div>
 
       {isRenameModalOpen && (

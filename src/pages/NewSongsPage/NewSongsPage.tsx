@@ -25,15 +25,18 @@ export function NewSongsPage() {
   // but it still might occur,so we set it to bool explicitly
   const canRetryNextPage: boolean = isFetchNextPageError;
 
-  const handleFetchNextPage = () =>
-    fetchNextPage().catch((error) => {
-      console.error("Failed to load next page", error);
-    });
+  const handleFetchNextPage = useCallback(
+    () =>
+      fetchNextPage().catch((error) => {
+        console.error("Failed to load next page", error);
+      }),
+    [fetchNextPage],
+  );
 
   const loadMore = useCallback(() => {
     if (!canLoadMore) return;
-    handleFetchNextPage();
-  }, [canLoadMore, fetchNextPage]);
+    void handleFetchNextPage();
+  }, [canLoadMore, handleFetchNextPage]);
 
   const sentinelRef = useInfiniteScroll(loadMore, canLoadMore);
 
@@ -62,7 +65,9 @@ export function NewSongsPage() {
         <button
           type="button"
           className="cursor-pointer self-center rounded-lg px-2 ring-1 ring-black/20 hover:bg-black/5"
-          onClick={() => handleFetchNextPage()}
+          onClick={() => {
+            void handleFetchNextPage();
+          }}
         >
           Retry
         </button>

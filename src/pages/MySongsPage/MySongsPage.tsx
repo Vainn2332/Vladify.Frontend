@@ -9,6 +9,7 @@ import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { SongSection } from "../../components/Sections/SongSection/SongSection";
 import { ConfirmModal } from "../../components/Modals/ConfirmModal/ConfirmModal";
 import { CreateSongModal } from "../../components/Modals/CreateSongModal/CreateSongModal";
+import { usePlayerActions } from "../../components/Layout/Player/hooks/usePlayerActions";
 
 const PAGE_SIZE = 20;
 
@@ -27,6 +28,7 @@ export function MySongsPage() {
   } = useInfiniteQuery(songQueries.mySongsInfinite(PAGE_SIZE));
   const deleteSong = useMutation(songMutations.delete);
   const createSong = useMutation(songMutations.create);
+  const { playSong } = usePlayerActions();
 
   const canLoadMore =
     hasNextPage && !isFetchingNextPage && !isFetchNextPageError;
@@ -66,11 +68,6 @@ export function MySongsPage() {
     if (song) setSongToDelete(song);
   };
 
-  //TODO: implement song playback when clicking on a song in the playlist
-  const handleClick = (id: string) => {
-    console.log(`song with ${id} clicked!`);
-  };
-
   return (
     <>
       <div className="flex flex-col gap-4">
@@ -92,7 +89,7 @@ export function MySongsPage() {
         <SongSection
           songs={songs}
           onDeleteSong={handleDeleteSong}
-          onClick={handleClick}
+          onClick={(song) => playSong(song, songs)}
           showStatus
         />
 

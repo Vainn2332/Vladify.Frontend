@@ -4,6 +4,7 @@ import { PlaylistHeader } from "../../components/PlaylistHeader/PlaylistHeader";
 import { songQueries } from "../../api/song/songQueries";
 import { useInfiniteScroll } from "../../hooks/useInfiniteScroll";
 import { SongSection } from "../../components/Sections/SongSection/SongSection";
+import { usePlayerActions } from "../../components/Layout/Player/hooks/usePlayerActions";
 
 const PAGE_SIZE = 20;
 
@@ -17,6 +18,7 @@ export function NewSongsPage() {
     isFetchNextPageError,
     fetchNextPage,
   } = useInfiniteQuery(songQueries.newSongsInfinite(PAGE_SIZE));
+  const { playSong } = usePlayerActions();
 
   const canLoadMore =
     hasNextPage && !isFetchingNextPage && !isFetchNextPageError;
@@ -45,16 +47,11 @@ export function NewSongsPage() {
 
   const songs = data.pages.flatMap((page) => page.data);
 
-  //TODO: implement song playback when clicking on a song in the playlist
-  const handleClick = (id: string) => {
-    console.log(`song with ${id} clicked!`);
-  };
-
   return (
     <div className="flex flex-col gap-8">
       <PlaylistHeader headerImage="someImage" headerName="New songs" />
 
-      <SongSection songs={songs} onClick={handleClick} />
+      <SongSection songs={songs} onClick={(song) => playSong(song, songs)} />
 
       <div ref={sentinelRef} className="h-px w-full" />
 

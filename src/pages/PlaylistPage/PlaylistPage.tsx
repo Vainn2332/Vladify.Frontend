@@ -9,6 +9,7 @@ import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { playlistMutations } from "../../api/playlist/playlistMutations";
 import { HEADER_IMAGE_URL } from "../../constants/urls";
 import { useInfiniteScroll } from "../../hooks/useInfiniteScroll";
+import { usePlayerActions } from "../../components/Layout/Player/hooks/usePlayerActions";
 
 const PAGE_SIZE = 20;
 
@@ -30,6 +31,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
     useState(false);
 
   const navigate = useNavigate();
+  const { playSong } = usePlayerActions();
 
   const { data, isPending, isError } = useQuery(
     playlistQueries.detail(playlistId),
@@ -96,11 +98,6 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
       { onError: (error) => console.log(error) },
     );
 
-  //TODO: implement song playback when clicking on a song in the playlist
-  const handleClick = (id: string) => {
-    console.log(`song with ${id} clicked!`);
-  };
-
   return (
     <>
       <PlaylistHeader
@@ -124,7 +121,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
           onDeleteSongFromPlaylist={
             data.isOwner ? handleDeleteSongFromPlaylist : undefined
           }
-          onClick={handleClick}
+          onClick={(song) => playSong(song, songs)}
         />
 
         <div ref={sentinelRef} className="h-px w-full" />

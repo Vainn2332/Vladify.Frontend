@@ -14,7 +14,7 @@ import {
 interface SongRowProps {
   index: number;
   song: Song;
-  onClick: (id: string) => void;
+  onClick: (song: Song) => void;
   showStatus?: boolean;
   isMenuOpen: boolean;
   onToggleMenu: (id: string) => void;
@@ -54,7 +54,7 @@ export function SongRow({
         className="text-primary hover:bg-primary/10 cursor-pointer"
         onClick={() => {
           onCloseMenu();
-          onClick(song.id);
+          onClick(song);
         }}
       >
         <td className="p-2 text-center">{index + 1}</td>

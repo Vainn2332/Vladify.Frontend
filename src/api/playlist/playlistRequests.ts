@@ -7,6 +7,7 @@ import type {
 } from "./playlist";
 import type { PaginationParams } from "../dtos/paginationParams";
 import type { PagedResult } from "../dtos/pagedResult";
+import type { Song } from "../song/song";
 import { apiClient as api } from "../apiClient";
 
 export interface PlaylistRequests {
@@ -17,6 +18,11 @@ export interface PlaylistRequests {
     signal?: AbortSignal,
   ): Promise<PagedResult<Playlist>>;
   getById(id: string, signal?: AbortSignal): Promise<Playlist>;
+  getSongs(
+    playlistId: string,
+    params: PaginationParams,
+    signal?: AbortSignal,
+  ): Promise<PagedResult<Song>>;
   update(dto: UpdatePlaylistDto): Promise<Playlist>;
   deleteSongFromPlaylist(dto: DeleteSongFromPlaylistDto): Promise<Playlist>;
   delete(id: string): Promise<void>;
@@ -39,6 +45,14 @@ export const playlistRequests: PlaylistRequests = {
 
   getById: (id, signal) =>
     api.get<Playlist>(`${defaultRoute}/${id}`, { signal }).then((r) => r.data),
+
+  getSongs: (playlistId, params, signal) =>
+    api
+      .get<PagedResult<Song>>(`${defaultRoute}/${playlistId}/songs`, {
+        params,
+        signal,
+      })
+      .then((r) => r.data),
 
   update: async (dto) => {
     const { id, ...body } = dto;

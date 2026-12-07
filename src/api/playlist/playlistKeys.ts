@@ -8,4 +8,8 @@ export const playlistKeys = {
   page: (params: PaginationParams) => [...playlistKeys.list(), params] as const,
   details: () => [...playlistKeys.all(), "detail"] as const,
   detail: (id: string) => [...playlistKeys.details(), id] as const,
+  songs: (playlistId: string) =>
+    [...playlistKeys.detail(playlistId), "songs"] as const,
+  songsInfinite: (playlistId: string, pageSize: number) =>
+    [...playlistKeys.songs(playlistId), "infinite", pageSize] as const,
 };

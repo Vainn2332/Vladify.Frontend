@@ -1,8 +1,10 @@
-import { mutationOptions } from "@tanstack/react-query";
+import { mutationOptions, type InfiniteData } from "@tanstack/react-query";
 import type { AddSongDto, Song } from "./song";
 import { songRequests } from "./songRequests";
 import { songKeys } from "./songKeys";
 import type { PagedResult } from "../dtos/pagedResult";
+
+type SongsCache = PagedResult<Song> | InfiniteData<PagedResult<Song>>;
 
 export const songMutations = {
   create: mutationOptions({
@@ -20,10 +22,27 @@ export const songMutations = {
         queryKey: songKeys.list(),
       });
 
-      client.setQueriesData<PagedResult<Song>>(
+      client.setQueriesData<SongsCache>(
         { queryKey: songKeys.list() },
-        (old) =>
-          old && { ...old, data: old.data.filter((s) => s.id !== songId) },
+        (old) => {
+          if (!old) return old;
+
+          //if old is InfiniteData
+          if ("pages" in old) {
+            return {
+              ...old,
+              pages: old.pages.map((page) => ({
+                ...page,
+                data: page.data.filter((song) => song.id !== songId),
+              })),
+            };
+          }
+
+          return {
+            ...old,
+            data: old.data.filter((song) => song.id !== songId),
+          };
+        },
       );
 
       return { previousQueries };

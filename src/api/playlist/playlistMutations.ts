@@ -1,5 +1,5 @@
+import { mutationOptions, type InfiniteData } from "@tanstack/react-query";
 import { playlistRequests } from "./playlistRequests";
-import { mutationOptions } from "@tanstack/react-query";
 import type {
   AddSongToPlaylistDto,
   CreatePlaylistDto,
@@ -8,8 +8,11 @@ import type {
   UpdatePlaylistDto,
 } from "./playlist";
 import type { PagedResult } from "../dtos/pagedResult";
+import type { Song } from "../song/song";
 import { playlistKeys } from "./playlistKeys";
 import { playlistQueries } from "./playlistQueries";
+
+type PlaylistSongsCache = InfiniteData<PagedResult<Song>>;
 
 export const playlistMutations = {
   create: mutationOptions({
@@ -21,8 +24,13 @@ export const playlistMutations = {
   addSongToPlaylist: mutationOptions({
     mutationFn: (dto: AddSongToPlaylistDto) =>
       playlistRequests.addSongToPlaylist(dto),
-    onSuccess: (data, { playlistId }, _onMutateResult, { client }) =>
-      client.setQueryData(playlistKeys.detail(playlistId), data),
+    onSuccess: (data, { playlistId }, _onMutateResult, { client }) => {
+      client.setQueryData(playlistKeys.detail(playlistId), data);
+
+      return client.invalidateQueries({
+        queryKey: playlistKeys.songs(playlistId),
+      });
+    },
   }),
 
   delete: mutationOptions({
@@ -72,33 +80,37 @@ export const playlistMutations = {
       playlistRequests.deleteSongFromPlaylist(dto),
 
     onMutate: async ({ playlistId, songId }, { client }) => {
-      const queryKey = playlistQueries.detail(playlistId).queryKey;
+      const queryKey = playlistKeys.songs(playlistId);
 
       await client.cancelQueries({ queryKey });
 
-      const previousData = client.getQueryData(queryKey);
+      const previousData = client.getQueryData<PlaylistSongsCache>(queryKey);
 
-      client.setQueryData(queryKey, (oldData) => {
-        if (!oldData) return oldData;
+      client.setQueryData<PlaylistSongsCache>(queryKey, (old) => {
+        if (!old) return old;
 
         return {
-          ...oldData,
-          songs: oldData.songs.filter((song) => song.id !== songId),
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            data: page.data.filter((song) => song.id !== songId),
+          })),
         };
       });
 
-      return { previousData };
+      return { previousData, queryKey };
     },
-    onError: (_error, { playlistId }, onMutateResult, { client }) => {
-      if (onMutateResult?.previousData) {
+    onError: (_error, _variables, onMutateResult, { client }) => {
+      if (onMutateResult?.previousData !== undefined) {
         client.setQueryData(
-          playlistKeys.detail(playlistId),
+          onMutateResult.queryKey,
           onMutateResult.previousData,
         );
       }
     },
-    onSuccess: (data, variables, _onMutateResult, { client }) => {
-      client.setQueryData(playlistKeys.detail(variables.playlistId), data);
-    },
+    onSettled: (_data, _error, { playlistId }, _onMutateResult, { client }) =>
+      client.invalidateQueries({
+        queryKey: playlistKeys.songs(playlistId),
+      }),
   }),
 };

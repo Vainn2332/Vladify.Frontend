@@ -26,9 +26,7 @@ export function useAudioPlayer(): AudioPlayer {
   const loadedAudioUrlRef = useRef<string | null>(null);
 
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
-
-  //state that we get from <audio> itself(we don't manage it)
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false); //state that we get from <audio>events(we don't manage it ourselves)
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);

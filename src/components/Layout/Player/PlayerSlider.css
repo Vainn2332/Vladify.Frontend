@@ -1,5 +1,6 @@
 .player-slider {
-  --slider-progress: 0%;
+  --slider-progress: 0;
+  --slider-thumb-size: 10px;
 
   position: relative;
   display: flex;
@@ -27,7 +28,11 @@
 }
 
 .player-slider__fill {
-  width: var(--slider-progress);
+  /* follows the thumb centre from 0% to 100% instead of the raw track width */
+  width: calc(
+    var(--slider-thumb-size) * 0.5 +
+      (100% - var(--slider-thumb-size)) * var(--slider-progress)
+  );
   background: #fff;
 }
 
@@ -59,8 +64,8 @@
 .player-slider__input::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  width: 10px;
-  height: 10px;
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
   margin-top: -3px;
   border: none;
   border-radius: 50%;
@@ -71,8 +76,8 @@
 }
 
 .player-slider__input::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
   border: none;
   border-radius: 50%;
   background: #fff;

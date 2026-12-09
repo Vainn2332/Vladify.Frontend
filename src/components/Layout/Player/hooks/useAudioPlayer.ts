@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject, SyntheticEvent } from "react";
 import type { Song } from "../../../../api/song/song";
 import type { PlayerActions, PlayerState } from "../playerTypes";
@@ -19,6 +19,8 @@ interface AudioPlayer {
   handlers: AudioHandlers;
 }
 
+const DEFAULT_AUDIO_VOLUME = 0.15;
+
 export function useAudioPlayer(): AudioPlayer {
   const audioRef = useRef<HTMLAudioElement>(null);
   const queueRef = useRef<Song[]>([]);
@@ -29,8 +31,15 @@ export function useAudioPlayer(): AudioPlayer {
   const [isPlaying, setIsPlaying] = useState(false); //state that we get from <audio>events(we don't manage it ourselves)
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(1);
+  const [volume, setVolume] = useState(DEFAULT_AUDIO_VOLUME);
   const [canGoNext, setCanGoNext] = useState(false);
+
+  // the <audio> element starts with the browser default volume (1), so the state must be applied to it
+  useEffect(() => {
+    const audio = audioRef.current;
+
+    if (audio) audio.volume = volume;
+  }, [volume]);
 
   const playIndex = useCallback((index: number) => {
     const song = queueRef.current[index];
@@ -105,6 +114,7 @@ export function useAudioPlayer(): AudioPlayer {
     if (!audio || !Number.isFinite(audio.duration)) return;
 
     audio.currentTime = time;
+    setCurrentTime(time);
   }, []);
 
   const changeVolume = useCallback((value: number) => {

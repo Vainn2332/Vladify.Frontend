@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 const IGNORED_TARGETS = [
-  "input",
+  "input:not([type='range'])",
   "textarea",
   "select",
   "button",

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject, SyntheticEvent } from "react";
 import type { Song } from "../../../../api/song/song";
-import type { PlayerActions, PlayerState } from "../playerTypes";
+import type { LoadMoreSongs, PlayerActions, PlayerState } from "../playerTypes";
 
 interface AudioHandlers {
   onPlay: () => void;
@@ -20,10 +20,13 @@ interface AudioPlayer {
 }
 
 const DEFAULT_AUDIO_VOLUME = 0.15;
+const RESTART_THRESHOLD_SECONDS = 3;
 
 export function useAudioPlayer(): AudioPlayer {
   const audioRef = useRef<HTMLAudioElement>(null);
   const queueRef = useRef<Song[]>([]);
+  const queueLoaderRef = useRef<LoadMoreSongs | null>(null);
+  const isLoadingQueueRef = useRef(false);
   const currentIndexRef = useRef(-1);
   const loadedAudioUrlRef = useRef<string | null>(null);
 
@@ -51,7 +54,9 @@ export function useAudioPlayer(): AudioPlayer {
 
     currentIndexRef.current = index;
     setCurrentSong(song);
-    setCanGoNext(index < queueRef.current.length - 1);
+    setCanGoNext(
+      index < queueRef.current.length - 1 || queueLoaderRef.current !== null,
+    );
 
     if (!isAlreadyLoaded) {
       loadedAudioUrlRef.current = song.audioUrl;
@@ -66,10 +71,11 @@ export function useAudioPlayer(): AudioPlayer {
   }, []);
 
   const playSong = useCallback(
-    (song: Song, queue: Song[] = [song]) => {
+    (song: Song, queue: Song[] = [song], loadMore?: LoadMoreSongs) => {
       const index = queue.findIndex((item) => item.id === song.id);
 
       queueRef.current = queue;
+      queueLoaderRef.current = loadMore ?? null;
       playIndex(index === -1 ? 0 : index);
     },
     [playIndex],
@@ -89,25 +95,6 @@ export function useAudioPlayer(): AudioPlayer {
     }
   }, []);
 
-  const playNext = useCallback(() => {
-    const nextIndex = currentIndexRef.current + 1;
-
-    if (nextIndex < queueRef.current.length) playIndex(nextIndex);
-  }, [playIndex]);
-
-  const playPrevious = useCallback(() => {
-    const audio = audioRef.current;
-
-    if (audio && audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
-
-    const previousIndex = currentIndexRef.current - 1;
-
-    if (previousIndex >= 0) playIndex(previousIndex);
-  }, [playIndex]);
-
   const seek = useCallback((time: number) => {
     const audio = audioRef.current;
 
@@ -116,6 +103,70 @@ export function useAudioPlayer(): AudioPlayer {
     audio.currentTime = time;
     setCurrentTime(time);
   }, []);
+
+  const playPrevious = useCallback(() => {
+    const audio = audioRef.current;
+
+    if (audio && audio.currentTime > RESTART_THRESHOLD_SECONDS) {
+      seek(0);
+      return;
+    }
+
+    const previousIndex = currentIndexRef.current - 1;
+
+    if (previousIndex >= 0) playIndex(previousIndex);
+  }, [playIndex, seek]);
+
+  // songs are loaded page by page, so the queue grows only when playback reaches its end
+  const advanceQueue = useCallback(async () => {
+    let nextIndex = currentIndexRef.current + 1;
+
+    if (nextIndex >= queueRef.current.length) {
+      const loadMore = queueLoaderRef.current;
+
+      if (!loadMore || isLoadingQueueRef.current) {
+        setCanGoNext(false);
+        return;
+      }
+
+      isLoadingQueueRef.current = true;
+      const queueAtStart = queueRef.current;
+      const playingSong = queueAtStart[currentIndexRef.current];
+
+      try {
+        const loadedSongs = await loadMore();
+
+        // the user started another track while the next page was loading
+        if (queueRef.current !== queueAtStart) return;
+
+        // the loader returns all loaded pages, so the queue is replaced instead of
+        // appended: this keeps it in sync with songs scrolled into view meanwhile
+        const playingIndex = playingSong
+          ? loadedSongs.findIndex((song) => song.id === playingSong.id)
+          : -1;
+
+        if (playingIndex === -1 || playingIndex >= loadedSongs.length - 1) {
+          queueLoaderRef.current = null;
+          setCanGoNext(false);
+          return;
+        }
+
+        queueRef.current = loadedSongs;
+        nextIndex = playingIndex + 1;
+      } catch (error) {
+        console.error("Failed to load next songs", error);
+        return;
+      } finally {
+        isLoadingQueueRef.current = false;
+      }
+    }
+
+    playIndex(nextIndex);
+  }, [playIndex]);
+
+  const playNext = useCallback(() => {
+    void advanceQueue();
+  }, [advanceQueue]);
 
   const changeVolume = useCallback((value: number) => {
     const audio = audioRef.current;

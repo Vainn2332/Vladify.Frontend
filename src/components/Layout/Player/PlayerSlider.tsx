@@ -1,11 +1,10 @@
 import { useRef } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import "./PlayerSlider.css";
 
 interface PlayerSliderProps {
   value: number;
   max: number;
-  ariaLabel: string;
   onChange: (value: number) => void;
   onCommit?: (value: number) => void;
   step?: number;
@@ -16,7 +15,6 @@ interface PlayerSliderProps {
 export function PlayerSlider({
   value,
   max,
-  ariaLabel,
   onChange,
   onCommit,
   step = 1,
@@ -26,8 +24,8 @@ export function PlayerSlider({
   const isDraggingRef = useRef(false);
   const latestValueRef = useRef(value);
 
-  const progress = max > 0 ? Math.min(100, (value / max) * 100) : 0;
-  const style = { "--slider-progress": `${progress}%` } as CSSProperties;
+  const progress = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  const style = { "--slider-progress": progress } as CSSProperties;
 
   function handleChange(next: number) {
     latestValueRef.current = next;
@@ -37,21 +35,29 @@ export function PlayerSlider({
     if (onCommit && !isDraggingRef.current) onCommit(next);
   }
 
-  function handlePointerDown() {
+  function handlePointerDown(event: ReactPointerEvent<HTMLInputElement>) {
     if (!onCommit) return;
 
+    // capture keeps pointerup on the input even when the cursor leaves it
+    event.currentTarget.setPointerCapture(event.pointerId);
     isDraggingRef.current = true;
     latestValueRef.current = value;
+  }
 
-    const finish = () => {
-      window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", finish);
-      isDraggingRef.current = false;
-      onCommit(latestValueRef.current);
-    };
+  function handlePointerUp() {
+    if (!isDraggingRef.current) return;
 
-    window.addEventListener("pointerup", finish);
-    window.addEventListener("pointercancel", finish);
+    isDraggingRef.current = false;
+    onCommit?.(latestValueRef.current);
+  }
+
+  function handlePointerCancel() {
+    isDraggingRef.current = false;
+  }
+
+  function handleLostPointerCapture() {
+    // a disabled input loses capture without firing pointercancel (e.g. a track change)
+    isDraggingRef.current = false;
   }
 
   return (
@@ -65,9 +71,11 @@ export function PlayerSlider({
         step={step}
         value={value}
         disabled={disabled}
-        aria-label={ariaLabel}
         onChange={(event) => handleChange(Number(event.target.value))}
         onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onLostPointerCapture={handleLostPointerCapture}
         className="player-slider__input"
       />
     </div>

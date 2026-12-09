@@ -27,20 +27,25 @@ export function NewSongsPage() {
   // but it still might occur,so we set it to bool explicitly
   const canRetryNextPage: boolean = isFetchNextPageError;
 
-  const handleFetchNextPage = useCallback(
-    () =>
-      fetchNextPage().catch((error) => {
-        console.error("Failed to load next page", error);
-      }),
-    [fetchNextPage],
-  );
+  // one loader for the scroll sentinel, the retry button and the player queue
+  const loadNextPage = useCallback(async () => {
+    const result = await fetchNextPage();
 
-  const loadMore = useCallback(() => {
-    if (!canLoadMore) return;
-    void handleFetchNextPage();
-  }, [canLoadMore, handleFetchNextPage]);
+    if (result.isFetchNextPageError) {
+      throw result.error ?? new Error("Failed to load next page");
+    }
 
-  const sentinelRef = useInfiniteScroll(loadMore, canLoadMore);
+    // the player needs the full list to rebase its queue, not just the new page
+    return result.data?.pages.flatMap((page) => page.data) ?? [];
+  }, [fetchNextPage]);
+
+  const handleLoadNextPage = useCallback(() => {
+    void loadNextPage().catch((error) => {
+      console.error("Failed to load next page", error);
+    });
+  }, [loadNextPage]);
+
+  const sentinelRef = useInfiniteScroll(handleLoadNextPage, canLoadMore);
 
   if (isPending) return <p>Loading...</p>;
   if (isError) return <p>Error loading page.</p>;
@@ -51,7 +56,12 @@ export function NewSongsPage() {
     <div className="flex flex-col gap-8">
       <PlaylistHeader headerImage="someImage" headerName="New songs" />
 
-      <SongSection songs={songs} onClick={(song) => playSong(song, songs)} />
+      <SongSection
+        songs={songs}
+        onClick={(song) =>
+          playSong(song, songs, hasNextPage ? loadNextPage : undefined)
+        }
+      />
 
       <div ref={sentinelRef} className="h-px w-full" />
 
@@ -62,9 +72,7 @@ export function NewSongsPage() {
         <button
           type="button"
           className="cursor-pointer self-center rounded-lg px-2 ring-1 ring-black/20 hover:bg-black/5"
-          onClick={() => {
-            void handleFetchNextPage();
-          }}
+          onClick={handleLoadNextPage}
         >
           Retry
         </button>

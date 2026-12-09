@@ -58,21 +58,25 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
   // but it still might occur,so we set it to bool explicitly
   const canRetryNextPage: boolean = isFetchNextPageError;
 
-  const handleFetchNextPage = useCallback(
-    () =>
-      fetchNextPage().catch((error) => {
-        console.error("Failed to load next page", error);
-      }),
-    [fetchNextPage],
-  );
+  // one loader for the scroll sentinel, the retry button and the player queue
+  const loadNextPage = useCallback(async () => {
+    const result = await fetchNextPage();
 
-  const loadMore = useCallback(() => {
-    if (!canLoadMore) return;
+    if (result.isFetchNextPageError) {
+      throw result.error ?? new Error("Failed to load next page");
+    }
 
-    void handleFetchNextPage();
-  }, [canLoadMore, handleFetchNextPage]);
+    // the player needs the full list to rebase its queue, not just the new page
+    return result.data?.pages.flatMap((page) => page.data) ?? [];
+  }, [fetchNextPage]);
 
-  const sentinelRef = useInfiniteScroll(loadMore, canLoadMore);
+  const handleLoadNextPage = useCallback(() => {
+    void loadNextPage().catch((error) => {
+      console.error("Failed to load next page", error);
+    });
+  }, [loadNextPage]);
+
+  const sentinelRef = useInfiniteScroll(handleLoadNextPage, canLoadMore);
 
   if (isPending || areSongsPending) return <p>Loading...</p>;
   if (isError || areSongsError || !data || !songsData)
@@ -121,7 +125,9 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
           onDeleteSongFromPlaylist={
             data.isOwner ? handleDeleteSongFromPlaylist : undefined
           }
-          onClick={(song) => playSong(song, songs)}
+          onClick={(song) =>
+            playSong(song, songs, hasNextPage ? loadNextPage : undefined)
+          }
         />
 
         <div ref={sentinelRef} className="h-px w-full" />
@@ -133,9 +139,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
           <button
             type="button"
             className="cursor-pointer self-center rounded-lg px-2 ring-1 ring-black/20 hover:bg-black/5"
-            onClick={() => {
-              void handleFetchNextPage();
-            }}
+            onClick={handleLoadNextPage}
           >
             Retry
           </button>

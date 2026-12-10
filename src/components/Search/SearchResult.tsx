@@ -9,6 +9,7 @@ import { SearchData } from "./SearchData";
 import type { SearchResult } from "../../api/search/searchResult";
 import { SONG_STATUS } from "../../api/song/songStatus";
 import type { Song, SongSearchResult } from "../../api/song/song";
+import { usePlayerActions } from "../Layout/Player/hooks/usePlayerActions";
 
 const imageUrl = (id: string) => `https://picsum.photos/seed/${id}/300/300`;
 
@@ -27,17 +28,17 @@ const mapSearchSongResultToSong = (result: SongSearchResult): Song => ({
 
 interface SearchResultProps {
   searchResult: SearchResult;
-  onClick: (id: string) => void;
   onClose: () => void;
   contextMenuRef: RefObject<HTMLDivElement | null>;
 }
 
 export function SearchResult({
   searchResult,
-  onClick,
   onClose,
   contextMenuRef,
 }: SearchResultProps) {
+  const { playSong } = usePlayerActions();
+  const songs = searchResult.songs.map(mapSearchSongResultToSong);
   const [openMenuSongId, setOpenMenuSongId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -93,7 +94,7 @@ export function SearchResult({
           <div className="mt-auto self-center p-2">No results found</div>
         )}
 
-        {searchResult.songs.map((song) => (
+        {songs.map((song) => (
           <SearchData
             key={song.id}
             id={song.id}
@@ -101,11 +102,11 @@ export function SearchResult({
             title={song.title}
             subtitle={song.author}
             description="song"
-            onClick={onClick}
+            onClick={() => playSong(song, songs)}
             isMenuOpen={openMenuSongId === song.id}
             onToggleMenu={toggleMenu}
             onCloseMenu={closeMenu}
-            song={mapSearchSongResultToSong(song)}
+            song={song}
             contextMenuRef={contextMenuRef}
             onCloseSearch={onClose}
           />
@@ -119,7 +120,6 @@ export function SearchResult({
             title={playlist.name}
             subtitle={playlist.authorName}
             description="playlist"
-            onClick={onClick}
             linkUrl={`/Playlists/${playlist.id}`}
             onCloseSearch={onClose}
           />
@@ -132,7 +132,6 @@ export function SearchResult({
             imageUrl={imageUrl(user.id)}
             title={user.name}
             description="user"
-            onClick={onClick}
             onCloseSearch={onClose}
           />
         ))}

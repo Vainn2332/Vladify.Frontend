@@ -84,7 +84,7 @@ export function useAudioPlayer(): AudioPlayer {
   const togglePlay = useCallback(() => {
     const audio = audioRef.current;
 
-    if (!audio || !audio.src) return;
+    if (!audio?.src) return;
 
     if (audio.paused) {
       void audio.play().catch((error: unknown) => {

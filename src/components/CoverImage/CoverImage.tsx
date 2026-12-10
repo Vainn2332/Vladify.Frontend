@@ -24,6 +24,7 @@ export function CoverImage({
       className={`from-card-cover-start via-card-cover-mid to-card-cover-end aspect-square shrink-0 self-start overflow-hidden rounded-lg border border-white bg-linear-to-br ${sizes[size]} ${className}`}
     >
       <img
+        key={url}
         src={url}
         alt={alt}
         className="h-full w-full object-cover"

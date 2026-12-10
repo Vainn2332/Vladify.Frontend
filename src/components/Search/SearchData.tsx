@@ -16,7 +16,7 @@ interface SearchDataProps {
   title: string;
   subtitle?: string;
   description?: string;
-  onClick?: (id: string) => void;
+  onClick?: () => void;
   linkUrl?: string;
   isMenuOpen?: boolean;
   onToggleMenu?: (id: string) => void;
@@ -27,16 +27,14 @@ interface SearchDataProps {
 }
 
 interface SearchWrapperProps {
-  id: string;
   link?: string;
   children: React.ReactNode;
-  onClick?: (id: string) => void;
+  onClick?: () => void;
   onCloseMenu?: () => void;
   onCloseSearch?: () => void;
 }
 
 function SearchWrapper({
-  id,
   link,
   children,
   onClick,
@@ -62,7 +60,8 @@ function SearchWrapper({
       className={wrapperClassName}
       onClick={() => {
         onCloseMenu?.();
-        onClick?.(id);
+        onCloseSearch?.();
+        onClick?.();
       }}
     >
       {children}
@@ -103,7 +102,6 @@ export function SearchData({
     <>
       <div className="hover:bg-primary/10 flex cursor-pointer items-center gap-2 rounded-lg p-2 transition-colors duration-150">
         <SearchWrapper
-          id={id}
           link={linkUrl}
           onClick={onClick}
           onCloseMenu={onCloseMenu}

@@ -65,7 +65,6 @@ export function SearchInput({
       {showResults && (
         <SearchResult
           searchResult={data}
-          onClick={(id) => console.log(`id clicked: ${id}`)}
           onClose={() => setSearchResultIsOpen(false)}
           contextMenuRef={contextMenuRef}
         />

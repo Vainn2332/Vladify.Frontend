@@ -8,7 +8,7 @@ interface SongSectionProps {
   showStatus?: boolean;
   onDeleteSong?: (id: string) => void;
   onDeleteSongFromPlaylist?: (songId: string) => void;
-  onClick: (id: string) => void;
+  onClick: (song: Song) => void;
 }
 
 export function SongSection({

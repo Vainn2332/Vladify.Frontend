@@ -36,14 +36,10 @@ export function PlaylistSubmenu({ song, onClose }: PlaylistSubmenuProps) {
             key={playlist.id}
             text={playlist.name}
             onClick={() => {
-              addSongToPlaylist.mutate(
-                { playlistId: playlist.id, songId: song.id },
-                {
-                  onSuccess: onClose,
-                  onError: (error) =>
-                    console.error("Failed to add song to playlist", error),
-                },
-              );
+              addSongToPlaylist.mutate({
+                playlistId: playlist.id,
+                songId: song.id,
+              });
               onClose();
             }}
           />

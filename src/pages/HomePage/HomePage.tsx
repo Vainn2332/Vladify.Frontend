@@ -58,15 +58,7 @@ export function HomePage() {
   const createPlaylist = useMutation(playlistMutations.create);
 
   const handleCreatePlaylist = (title: string) =>
-    createPlaylist.mutate(
-      { name: title },
-      {
-        onError: (error) => console.error("Failed to create playlist:", error),
-      },
-    );
-
-  if (newSongs.error || playlists.error)
-    console.log("smth went wrong ", newSongs.error, playlists.error);
+    createPlaylist.mutate({ name: title });
 
   return (
     <>

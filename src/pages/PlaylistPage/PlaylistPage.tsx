@@ -64,18 +64,14 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
   const handleDelete = (id: string) => {
     deletePlaylist.mutate(id, {
       onSuccess: () => void navigate("/MyPlaylists", { replace: true }),
-      onError: () => alert("Failed to delete playlist"),
     });
   };
 
   const handleDeleteSongFromPlaylist = (songId: string) =>
-    deleteSongFromPlaylist.mutate(
-      {
-        playlistId,
-        songId: songId,
-      },
-      { onError: (error) => console.log(error) },
-    );
+    deleteSongFromPlaylist.mutate({
+      playlistId,
+      songId,
+    });
 
   return (
     <>

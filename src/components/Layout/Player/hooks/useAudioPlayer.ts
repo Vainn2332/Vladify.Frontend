@@ -153,8 +153,8 @@ export function useAudioPlayer(): AudioPlayer {
 
         queueRef.current = loadedSongs;
         nextIndex = playingIndex + 1;
-      } catch (error) {
-        console.error("Failed to load next songs", error);
+      } catch {
+        // the query cache shows the error toast; next stays enabled for retry
         return;
       } finally {
         isLoadingQueueRef.current = false;

@@ -19,7 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // queries and mutations fail outside the React tree, so the cache needs a way
   // to reach the toast state
   useEffect(() => {
-    setErrorNotifier(showToast);
+    setErrorNotifier({ notify: showToast });
 
     return () => setErrorNotifier(null);
   }, [showToast]);

@@ -12,9 +12,9 @@ interface INotifier {
 
 // the toast provider registers its showToast here, because query/mutation
 // caches live outside React and cannot use context directly
-let errorNotifier: INotifier;
+let errorNotifier: INotifier | null = null;
 
-export function setErrorNotifier(notifier: INotifier) {
+export function setErrorNotifier(notifier: INotifier | null) {
   errorNotifier = notifier;
 }
 
@@ -32,5 +32,5 @@ export function getErrorMessage(error: unknown): string {
 }
 
 export function notifyError(error: unknown) {
-  errorNotifier.notify?.(getErrorMessage(error));
+  errorNotifier?.notify?.(getErrorMessage(error));
 }

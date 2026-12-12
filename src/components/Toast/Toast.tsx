@@ -17,10 +17,7 @@ export function Toast({ id, message, onDismiss }: ToastProps) {
   }, [id, onDismiss]);
 
   return (
-    <div
-      role="status"
-      className="shadow-card pointer-events-auto rounded-2xl bg-red-400 px-4 py-2 text-white transition duration-200 starting:translate-y-2 starting:opacity-0"
-    >
+    <div className="shadow-card pointer-events-auto rounded-2xl bg-red-400 px-4 py-2 text-white transition duration-200 starting:translate-y-2 starting:opacity-0">
       {message}
     </div>
   );

@@ -1,7 +1,8 @@
-import { QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { GenericError, OAuthError } from "@auth0/auth0-react";
 import { isAxiosError } from "axios";
 import { TokenGetterNotSetError } from "../constants/errors";
+import { notifyError } from "./errorHandler";
 
 const MAX_RETRIES = 3;
 const RETRYABLE_CLIENT_STATUSES = [408, 429]; // Request Timeout, Too Many Requests
@@ -27,6 +28,12 @@ function shouldRetry(failureCount: number, error: unknown) {
 }
 
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error) => notifyError(error),
+  }),
+  mutationCache: new MutationCache({
+    onError: (error) => notifyError(error),
+  }),
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutes

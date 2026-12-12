@@ -32,10 +32,7 @@ export function MySongsPage() {
   const createSong = useMutation(songMutations.create);
   const { playSong } = usePlayerActions();
 
-  const handleCreateSong = (dto: AddSongDto) =>
-    createSong.mutate(dto, {
-      onError: (error) => console.error("Failed to create song", error),
-    });
+  const handleCreateSong = (dto: AddSongDto) => createSong.mutate(dto);
 
   if (songsQuery.isPending) return <p>Loading...</p>;
   if (songsQuery.isError) return <p>Error loading page.</p>;
@@ -96,11 +93,7 @@ export function MySongsPage() {
             </>
           }
           onClose={() => setSongToDelete(null)}
-          onConfirm={() =>
-            deleteSong.mutate(songToDelete.id, {
-              onError: (error) => console.error("Failed to delete song", error),
-            })
-          }
+          onConfirm={() => deleteSong.mutate(songToDelete.id)}
         />
       )}
     </>

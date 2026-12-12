@@ -19,9 +19,7 @@ export function SearchInput({
   const containerRef = useRef<HTMLDivElement>(null);
   const contextMenuRef = useRef<HTMLDivElement>(null);
 
-  const { data, error, isError } = useQuery(
-    searchQuery.search(debouncedQuery.trim()),
-  );
+  const { data } = useQuery(searchQuery.search(debouncedQuery.trim()));
 
   useEffect(() => {
     if (!searchResultIsOpen) return;
@@ -45,9 +43,6 @@ export function SearchInput({
     debouncedQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH &&
     data !== undefined;
 
-  if (isError) {
-    console.log(error);
-  }
   return (
     <div ref={containerRef} className={`sm:relative ${className}`}>
       <input

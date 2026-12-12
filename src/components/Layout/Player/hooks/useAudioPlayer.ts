@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject, SyntheticEvent } from "react";
 import type { Song } from "../../../../api/song/song";
+import { useToast } from "../../../../hooks/useToast";
 import type { LoadMoreSongs, PlayerActions, PlayerState } from "../playerTypes";
 
 interface AudioHandlers {
@@ -10,6 +11,7 @@ interface AudioHandlers {
   onLoadedMetadata: (event: SyntheticEvent<HTMLAudioElement>) => void;
   onEnded: () => void;
   onVolumeChange: (event: SyntheticEvent<HTMLAudioElement>) => void;
+  onError: () => void;
 }
 
 interface AudioPlayer {
@@ -21,6 +23,7 @@ interface AudioPlayer {
 
 const DEFAULT_AUDIO_VOLUME = 0.15;
 const RESTART_THRESHOLD_SECONDS = 3;
+const PLAYBACK_ERROR_MESSAGE = "Couldn't play this track";
 
 export function useAudioPlayer(): AudioPlayer {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -29,6 +32,7 @@ export function useAudioPlayer(): AudioPlayer {
   const isLoadingQueueRef = useRef(false);
   const currentIndexRef = useRef(-1);
   const loadedAudioUrlRef = useRef<string | null>(null);
+  const showToast = useToast();
 
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false); //state that we get from <audio>events(we don't manage it ourselves)
@@ -44,31 +48,44 @@ export function useAudioPlayer(): AudioPlayer {
     if (audio) audio.volume = volume;
   }, [volume]);
 
-  const playIndex = useCallback((index: number) => {
-    const song = queueRef.current[index];
-    const audio = audioRef.current;
+  // AbortError is expected when a new src replaces the current one, so it stays silent
+  const showPlaybackError = useCallback(
+    (error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      // media loading failures also fire the audio error event, which shows its own toast
+      if (audioRef.current?.error) return;
 
-    if (!song || !audio) return;
+      showToast(PLAYBACK_ERROR_MESSAGE);
+    },
+    [showToast],
+  );
 
-    const isAlreadyLoaded = loadedAudioUrlRef.current === song.audioUrl;
+  const playIndex = useCallback(
+    (index: number) => {
+      const song = queueRef.current[index];
+      const audio = audioRef.current;
 
-    currentIndexRef.current = index;
-    setCurrentSong(song);
-    setCanGoNext(
-      index < queueRef.current.length - 1 || queueLoaderRef.current !== null,
-    );
+      if (!song || !audio) return;
 
-    if (!isAlreadyLoaded) {
-      loadedAudioUrlRef.current = song.audioUrl;
-      audio.src = song.audioUrl;
-      setCurrentTime(0);
-      setDuration(0);
-    }
+      const isAlreadyLoaded = loadedAudioUrlRef.current === song.audioUrl;
 
-    void audio.play().catch((error) => {
-      console.error("Failed to play song", error);
-    });
-  }, []);
+      currentIndexRef.current = index;
+      setCurrentSong(song);
+      setCanGoNext(
+        index < queueRef.current.length - 1 || queueLoaderRef.current !== null,
+      );
+
+      if (!isAlreadyLoaded) {
+        loadedAudioUrlRef.current = song.audioUrl;
+        audio.src = song.audioUrl;
+        setCurrentTime(0);
+        setDuration(0);
+      }
+
+      void audio.play().catch(showPlaybackError);
+    },
+    [showPlaybackError],
+  );
 
   const playSong = useCallback(
     (song: Song, queue: Song[] = [song], loadMore?: LoadMoreSongs) => {
@@ -87,13 +104,11 @@ export function useAudioPlayer(): AudioPlayer {
     if (!audio?.src) return;
 
     if (audio.paused) {
-      void audio.play().catch((error: unknown) => {
-        console.error("Failed to play song", error);
-      });
+      void audio.play().catch(showPlaybackError);
     } else {
       audio.pause();
     }
-  }, []);
+  }, [showPlaybackError]);
 
   const seek = useCallback((time: number) => {
     const audio = audioRef.current;
@@ -153,8 +168,8 @@ export function useAudioPlayer(): AudioPlayer {
 
         queueRef.current = loadedSongs;
         nextIndex = playingIndex + 1;
-      } catch (error) {
-        console.error("Failed to load next songs", error);
+      } catch {
+        // the query cache shows the error toast; next stays enabled for retry
         return;
       } finally {
         isLoadingQueueRef.current = false;
@@ -217,8 +232,11 @@ export function useAudioPlayer(): AudioPlayer {
       onVolumeChange: (event) => {
         setVolume(event.currentTarget.volume);
       },
+      onError: () => {
+        showToast(PLAYBACK_ERROR_MESSAGE);
+      },
     }),
-    [playNext],
+    [playNext, showToast],
   );
 
   return { audioRef, actions, state, handlers };

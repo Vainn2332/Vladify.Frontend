@@ -37,9 +37,9 @@ export function useInfiniteSongs(query: SongsQueryResult) {
   }, [fetchNextPage]);
 
   const handleLoadMore = useCallback(() => {
-    void loadSongs().catch((error) => {
-      console.error("Failed to load next page", error);
-    });
+    // the query cache already shows the error toast, the rejection is only
+    // swallowed here to avoid an unhandled promise
+    void loadSongs().catch(() => {});
   }, [loadSongs]);
 
   const sentinelRef = useInfiniteScroll(handleLoadMore, canLoadMore);

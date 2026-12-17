@@ -7,7 +7,9 @@ export function LoginPage() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const handleLogin = () => {
     setIsLoggingIn(true);
-    loginWithRedirect().catch(() => setIsLoggingIn(false));
+    loginWithRedirect({
+      authorizationParams: { connection: "google-oauth2" },
+    }).catch(() => setIsLoggingIn(false));
   };
 
   const isDisabled = isLoading || isLoggingIn;

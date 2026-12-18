@@ -10,35 +10,9 @@ export interface CardProps {
   onClick?: () => void;
 }
 
-interface CardWrapperProps {
-  children: React.ReactNode;
-  linkUrl?: string;
-  onClick?: () => void;
-}
-
-function CardWrapper({ children, linkUrl, onClick }: CardWrapperProps) {
-  return onClick ? (
-    <button type="button" className="card text-left" onClick={onClick}>
-      {children}
-    </button>
-  ) : linkUrl ? (
-    <Link to={linkUrl} className="card">
-      {children}
-    </Link>
-  ) : (
-    children
-  );
-}
-
-export function Card({
-  title,
-  subtitle,
-  imageUrl,
-  linkUrl,
-  onClick,
-}: CardProps) {
-  return (
-    <CardWrapper linkUrl={linkUrl} onClick={onClick}>
+export function Card({ title, subtitle, imageUrl, linkUrl, onClick }: CardProps) {
+  const content = (
+    <>
       <CoverImage
         alt="card image"
         url={imageUrl}
@@ -46,6 +20,24 @@ export function Card({
       />
       <p className="card__title">{title}</p>
       {subtitle && <p className="card__subtitle">{subtitle}</p>}
-    </CardWrapper>
+    </>
   );
+
+  if (onClick) {
+    return (
+      <button type="button" className="card text-left" onClick={onClick}>
+        {content}
+      </button>
+    );
+  }
+
+  if (linkUrl) {
+    return (
+      <Link to={linkUrl} className="card">
+        {content}
+      </Link>
+    );
+  }
+
+  return <div className="card">{content}</div>;
 }

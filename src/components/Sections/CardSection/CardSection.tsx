@@ -18,7 +18,8 @@ interface CardSectionProps {
   title: string;
   action?: React.ReactNode;
   items: CardSectionItem[];
-  linkTemplate: (item: CardSectionItem) => string;
+  linkTemplate?: (item: CardSectionItem) => string;
+  onItemClick?: (item: CardSectionItem) => void;
   placeholder?: React.ReactNode;
 }
 
@@ -33,6 +34,7 @@ export function CardSection({
   title,
   items,
   linkTemplate,
+  onItemClick,
   action,
   placeholder,
 }: CardSectionProps) {
@@ -100,7 +102,8 @@ export function CardSection({
                 title={item.title}
                 subtitle={item.subtitle}
                 imageUrl={item.imageUrl}
-                linkUrl={linkTemplate(item)}
+                linkUrl={linkTemplate?.(item)}
+                onClick={onItemClick ? () => onItemClick(item) : undefined}
               />
             ))}
           </div>

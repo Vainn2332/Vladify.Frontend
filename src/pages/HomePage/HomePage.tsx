@@ -13,6 +13,7 @@ import { IconButton } from "../../components/Buttons/IconButton";
 import { CirclePlus } from "lucide-react";
 import { useState } from "react";
 import { TextInputModal } from "../../components/Modals/TextInputModal";
+import { usePlayerActions } from "../../components/Layout/Player/hooks/usePlayerActions";
 
 const NEW_SONG_ITEMS = 25;
 const PLAYLIST_ITEMS = 20;
@@ -48,7 +49,7 @@ function getPlaceholder(
 
 export function HomePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const { playSong } = usePlayerActions();
   const newSongs = useQuery(
     songQueries.newSongs({ pageNumber: 1, pageSize: NEW_SONG_ITEMS }),
   );
@@ -60,12 +61,19 @@ export function HomePage() {
   const handleCreatePlaylist = (title: string) =>
     createPlaylist.mutate({ name: title });
 
+  const songs = newSongs.data?.data ?? [];
+
   return (
     <>
       <CardSection
         title="New Songs"
-        items={(newSongs.data?.data ?? []).map(songToCardItem)}
-        linkTemplate={(item) => `/tracks/${item.id}`}
+        items={songs.map(songToCardItem)}
+        onItemClick={(item) => {
+          const song = songs.find((s) => s.id === item.id);
+          if (song) {
+            playSong(song, songs);
+          }
+        }}
         action={<Link to="/NewSongs">See all</Link>}
         placeholder={getPlaceholder(
           newSongs.isPending,

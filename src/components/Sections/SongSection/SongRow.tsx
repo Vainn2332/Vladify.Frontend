@@ -21,6 +21,7 @@ interface SongRowProps {
   onCloseMenu: () => void;
   onDeleteSong?: (id: string) => void;
   onDeleteSongFromPlaylist?: (songId: string) => void;
+  onRejectSong?: (id: string) => void;
 }
 
 export function SongRow({
@@ -33,6 +34,7 @@ export function SongRow({
   onCloseMenu,
   onDeleteSong,
   onDeleteSongFromPlaylist,
+  onRejectSong,
 }: SongRowProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
@@ -94,6 +96,7 @@ export function SongRow({
             onClose={onCloseMenu}
             onDeleteSong={onDeleteSong}
             onDeleteSongFromPlaylist={onDeleteSongFromPlaylist}
+            onRejectSong={onRejectSong}
             triggerRef={buttonRef}
           />,
           document.body,

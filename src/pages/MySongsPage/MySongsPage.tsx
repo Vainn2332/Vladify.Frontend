@@ -16,6 +16,7 @@ const PAGE_SIZE = 20;
 
 export function MySongsPage() {
   const [songToDelete, setSongToDelete] = useState<Song | null>(null);
+  const [songToReject, setSongToReject] = useState<Song | null>(null);
   const [isCreateSongModalOpen, setIsCreateSongModalOpen] = useState(false);
 
   const songsQuery = useInfiniteQuery(songQueries.mySongsInfinite(PAGE_SIZE));
@@ -29,6 +30,7 @@ export function MySongsPage() {
     sentinelRef,
   } = useInfiniteSongs(songsQuery);
   const deleteSong = useMutation(songMutations.delete);
+  const rejectSong = useMutation(songMutations.reject);
   const createSong = useMutation(songMutations.create);
   const { playSong } = usePlayerActions();
 
@@ -40,6 +42,11 @@ export function MySongsPage() {
   const handleDeleteSong = (id: string) => {
     const song = songs.find((s) => s.id === id);
     if (song) setSongToDelete(song);
+  };
+
+  const handleRejectSong = (id: string) => {
+    const song = songs.find((s) => s.id === id);
+    if (song) setSongToReject(song);
   };
 
   return (
@@ -63,6 +70,7 @@ export function MySongsPage() {
         <SongSection
           songs={songs}
           onDeleteSong={handleDeleteSong}
+          onRejectSong={handleRejectSong}
           onClick={(song) =>
             playSong(song, songs, hasNextPage ? loadSongs : undefined)
           }
@@ -89,11 +97,24 @@ export function MySongsPage() {
           title="Delete song"
           message={
             <>
-              Remove <b>{songToDelete.title}</b> from playlist?
+              Delete <b>{songToDelete.title}</b>?
             </>
           }
           onClose={() => setSongToDelete(null)}
           onConfirm={() => deleteSong.mutate(songToDelete.id)}
+        />
+      )}
+
+      {songToReject && (
+        <ConfirmModal
+          title="Reject song"
+          message={
+            <>
+              Reject <b>{songToReject.title}</b>?
+            </>
+          }
+          onClose={() => setSongToReject(null)}
+          onConfirm={() => rejectSong.mutate(songToReject.id)}
         />
       )}
     </>

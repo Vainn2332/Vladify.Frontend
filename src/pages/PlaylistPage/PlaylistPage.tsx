@@ -7,6 +7,8 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { playlistQueries } from "../../api/playlist/playlistQueries";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { playlistMutations } from "../../api/playlist/playlistMutations";
+import { songMutations } from "../../api/song/songMutations";
+import type { Song } from "../../api/song/song";
 import { HEADER_IMAGE_URL } from "../../constants/urls";
 import { useInfiniteSongs } from "../../hooks/useInfiniteSongs";
 import { InfiniteListFooter } from "../../components/Sections/InfiniteListFooter/InfiniteListFooter";
@@ -30,6 +32,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
   const [isDeletePlaylistModalOpen, setIsDeletePlaylistModalOpen] =
     useState(false);
+  const [songToReject, setSongToReject] = useState<Song | null>(null);
 
   const navigate = useNavigate();
   const { playSong } = usePlayerActions();
@@ -54,6 +57,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
   const deleteSongFromPlaylist = useMutation(
     playlistMutations.removeSongFromPlaylist,
   );
+  const rejectSong = useMutation(songMutations.reject);
 
   if (isPending || songsQuery.isPending) return <p>Loading...</p>;
   if (isError || songsQuery.isError || !data)
@@ -72,6 +76,11 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
       playlistId,
       songId,
     });
+
+  const handleRejectSong = (id: string) => {
+    const song = songs.find((s) => s.id === id);
+    if (song) setSongToReject(song);
+  };
 
   return (
     <>
@@ -96,6 +105,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
           onDeleteSongFromPlaylist={
             data.isOwner ? handleDeleteSongFromPlaylist : undefined
           }
+          onRejectSong={handleRejectSong}
           onClick={(song) =>
             playSong(song, songs, hasNextPage ? loadSongs : undefined)
           }
@@ -129,6 +139,19 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
           onClose={() => setIsDeletePlaylistModalOpen(false)}
           onConfirm={() => handleDelete(playlistId)}
           title="Delete playlist"
+        />
+      )}
+
+      {songToReject && (
+        <ConfirmModal
+          title="Reject song"
+          message={
+            <>
+              Reject <b>{songToReject.title}</b>?
+            </>
+          }
+          onClose={() => setSongToReject(null)}
+          onConfirm={() => rejectSong.mutate(songToReject.id)}
         />
       )}
     </>

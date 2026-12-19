@@ -13,6 +13,12 @@ export const songMutations = {
       client.invalidateQueries({ queryKey: songKeys.list() }),
   }),
 
+  reject: mutationOptions({
+    mutationFn: (id: string) => songRequests.reject(id),
+    onSuccess: (_data, _variables, _onMutateResult, { client }) =>
+      client.invalidateQueries({ queryKey: songKeys.list() }),
+  }),
+
   delete: mutationOptions({
     mutationFn: (id: string) => songRequests.delete(id),
     onMutate: async (songId, { client }) => {

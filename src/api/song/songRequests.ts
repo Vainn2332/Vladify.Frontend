@@ -20,6 +20,7 @@ export interface SongRequests {
   ) => Promise<PagedResult<Song>>;
   getById(id: string, signal?: AbortSignal): Promise<Song>;
   update(dto: UpdateSongDto): Promise<Song>;
+  reject(songId: string): Promise<Song>;
   delete(id: string): Promise<void>;
 }
 
@@ -61,5 +62,9 @@ export const songRequests: SongRequests = {
     const { id, ...body } = dto;
     return api.put<Song>(`${defaultRoute}/${id}`, body).then((r) => r.data);
   },
+
+  reject: (songId) =>
+    api.patch<Song>(`${defaultRoute}/${songId}/reject`).then((r) => r.data),
+
   delete: (id) => api.delete<void>(`${defaultRoute}/${id}`).then(() => {}),
 };

@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Ban as RejectIcon, TrashIcon, Plus as AddIcon } from "lucide-react";
+import {
+  Ban as RejectIcon,
+  TrashIcon,
+  Plus as AddIcon,
+  SquarePen as RenameIcon,
+} from "lucide-react";
 import type { Song } from "../../api/song/song";
 import { SONG_STATUS } from "../../api/song/songStatus";
 import { useIsAdmin } from "../../hooks/useIsAdmin";
@@ -18,6 +23,7 @@ interface SongContextMenuProps {
   menuRef?: RefObject<HTMLDivElement | null>;
   onClose?: () => void;
   onDeleteSongFromPlaylist?: (id: string) => void;
+  onRenameSong?: (id: string) => void;
   onDeleteSong?: (id: string) => void;
   onRejectSong?: (id: string) => void;
 }
@@ -29,6 +35,7 @@ export function SongContextMenu({
   menuRef,
   onClose,
   onDeleteSongFromPlaylist,
+  onRenameSong,
   onDeleteSong,
   onRejectSong,
 }: SongContextMenuProps) {
@@ -84,6 +91,18 @@ export function SongContextMenu({
             onMouseEnter={() => setIsPlaylistSubmenuOpen(false)}
             onClick={() => {
               onDeleteSongFromPlaylist(song.id);
+              close();
+            }}
+          />
+        )}
+
+        {onRenameSong && song.isAuthor && (
+          <ContextMenuItem
+            text="Rename"
+            icon={RenameIcon}
+            onMouseEnter={() => setIsPlaylistSubmenuOpen(false)}
+            onClick={() => {
+              onRenameSong(song.id);
               close();
             }}
           />

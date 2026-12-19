@@ -1,5 +1,5 @@
 import { mutationOptions, type InfiniteData } from "@tanstack/react-query";
-import type { AddSongDto, Song } from "./song";
+import type { AddSongDto, Song, UpdateSongDto } from "./song";
 import { songRequests } from "./songRequests";
 import { songKeys } from "./songKeys";
 import type { PagedResult } from "../dtos/pagedResult";
@@ -9,6 +9,12 @@ type SongsCache = PagedResult<Song> | InfiniteData<PagedResult<Song>>;
 export const songMutations = {
   create: mutationOptions({
     mutationFn: (dto: AddSongDto) => songRequests.add(dto),
+    onSuccess: (_data, _variables, _onMutateResult, { client }) =>
+      client.invalidateQueries({ queryKey: songKeys.list() }),
+  }),
+
+  update: mutationOptions({
+    mutationFn: (dto: UpdateSongDto) => songRequests.update(dto),
     onSuccess: (_data, _variables, _onMutateResult, { client }) =>
       client.invalidateQueries({ queryKey: songKeys.list() }),
   }),

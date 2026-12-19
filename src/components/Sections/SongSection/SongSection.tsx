@@ -8,6 +8,7 @@ interface SongSectionProps {
   showStatus?: boolean;
   onDeleteSong?: (id: string) => void;
   onDeleteSongFromPlaylist?: (songId: string) => void;
+  onRenameSong?: (id: string) => void;
   onRejectSong?: (id: string) => void;
   onClick: (song: Song) => void;
 }
@@ -17,6 +18,7 @@ export function SongSection({
   showStatus = false,
   onDeleteSong,
   onDeleteSongFromPlaylist,
+  onRenameSong,
   onRejectSong,
   onClick,
 }: SongSectionProps) {
@@ -80,6 +82,7 @@ export function SongSection({
             onCloseMenu={closeMenu}
             onDeleteSong={onDeleteSong}
             onDeleteSongFromPlaylist={onDeleteSongFromPlaylist}
+            onRenameSong={onRenameSong}
             onRejectSong={onRejectSong}
           />
         ))}

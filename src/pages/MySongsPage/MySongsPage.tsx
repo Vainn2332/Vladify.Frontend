@@ -10,12 +10,14 @@ import { InfiniteListFooter } from "../../components/Sections/InfiniteListFooter
 import { SongSection } from "../../components/Sections/SongSection/SongSection";
 import { ConfirmModal } from "../../components/Modals/ConfirmModal/ConfirmModal";
 import { CreateSongModal } from "../../components/Modals/CreateSongModal/CreateSongModal";
+import { RenameSongModal } from "../../components/Modals/RenameSongModal/RenameSongModal";
 import { usePlayerActions } from "../../components/Layout/Player/hooks/usePlayerActions";
 
 const PAGE_SIZE = 20;
 
 export function MySongsPage() {
   const [songToDelete, setSongToDelete] = useState<Song | null>(null);
+  const [songToRename, setSongToRename] = useState<Song | null>(null);
   const [songToReject, setSongToReject] = useState<Song | null>(null);
   const [isCreateSongModalOpen, setIsCreateSongModalOpen] = useState(false);
 
@@ -30,6 +32,7 @@ export function MySongsPage() {
     sentinelRef,
   } = useInfiniteSongs(songsQuery);
   const deleteSong = useMutation(songMutations.delete);
+  const updateSong = useMutation(songMutations.update);
   const rejectSong = useMutation(songMutations.reject);
   const createSong = useMutation(songMutations.create);
   const { playSong } = usePlayerActions();
@@ -42,6 +45,11 @@ export function MySongsPage() {
   const handleDeleteSong = (id: string) => {
     const song = songs.find((s) => s.id === id);
     if (song) setSongToDelete(song);
+  };
+
+  const handleRenameSong = (id: string) => {
+    const song = songs.find((s) => s.id === id);
+    if (song) setSongToRename(song);
   };
 
   const handleRejectSong = (id: string) => {
@@ -70,6 +78,7 @@ export function MySongsPage() {
         <SongSection
           songs={songs}
           onDeleteSong={handleDeleteSong}
+          onRenameSong={handleRenameSong}
           onRejectSong={handleRejectSong}
           onClick={(song) =>
             playSong(song, songs, hasNextPage ? loadSongs : undefined)
@@ -102,6 +111,14 @@ export function MySongsPage() {
           }
           onClose={() => setSongToDelete(null)}
           onConfirm={() => deleteSong.mutate(songToDelete.id)}
+        />
+      )}
+
+      {songToRename && (
+        <RenameSongModal
+          song={songToRename}
+          onClose={() => setSongToRename(null)}
+          onConfirm={(dto) => updateSong.mutate(dto)}
         />
       )}
 

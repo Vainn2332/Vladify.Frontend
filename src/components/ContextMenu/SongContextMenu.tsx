@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { TrashIcon, Plus as AddIcon } from "lucide-react";
+import { Ban as RejectIcon, TrashIcon, Plus as AddIcon } from "lucide-react";
 import type { Song } from "../../api/song/song";
 import { SONG_STATUS } from "../../api/song/songStatus";
+import { useIsAdmin } from "../../hooks/useIsAdmin";
 import { ContextMenuItem } from "./ContextMenuItem";
 import { PlaylistSubmenu } from "./PlaylistSubmenu";
 
@@ -18,6 +19,7 @@ interface SongContextMenuProps {
   onClose?: () => void;
   onDeleteSongFromPlaylist?: (id: string) => void;
   onDeleteSong?: (id: string) => void;
+  onRejectSong?: (id: string) => void;
 }
 
 export function SongContextMenu({
@@ -28,7 +30,9 @@ export function SongContextMenu({
   onClose,
   onDeleteSongFromPlaylist,
   onDeleteSong,
+  onRejectSong,
 }: SongContextMenuProps) {
+  const isAdmin = useIsAdmin();
   const [isPlaylistSubmenuOpen, setIsPlaylistSubmenuOpen] = useState(false);
   const localMenuRef = useRef<HTMLDivElement>(null);
   const resolvedMenuRef = menuRef ?? localMenuRef;
@@ -92,6 +96,18 @@ export function SongContextMenu({
             onMouseEnter={() => setIsPlaylistSubmenuOpen(false)}
             onClick={() => {
               onDeleteSong(song.id);
+              close();
+            }}
+          />
+        )}
+
+        {isAdmin && onRejectSong && song.status !== SONG_STATUS.Rejected && (
+          <ContextMenuItem
+            text="Reject"
+            icon={RejectIcon}
+            onMouseEnter={() => setIsPlaylistSubmenuOpen(false)}
+            onClick={() => {
+              onRejectSong(song.id);
               close();
             }}
           />

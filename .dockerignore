@@ -1,0 +1,16 @@
+node_modules
+dist
+.git
+.github
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+Dockerfile
+docker-compose*.yml
+compose*.yml
+README.md
+AGENTS.md
+CLAUDE.md
+LICENSE

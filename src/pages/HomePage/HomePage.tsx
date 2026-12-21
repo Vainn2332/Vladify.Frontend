@@ -14,6 +14,7 @@ import { CirclePlus } from "lucide-react";
 import { useState } from "react";
 import { TextInputModal } from "../../components/Modals/TextInputModal";
 import { usePlayerActions } from "../../components/Layout/Player/hooks/usePlayerActions";
+import { imageUrl } from "../../utils/imageUrl";
 
 const NEW_SONG_ITEMS = 25;
 const PLAYLIST_ITEMS = 20;
@@ -24,6 +25,7 @@ function songToCardItem(song: Song): CardSectionItem {
     title: song.title,
     subtitle: song.author,
     imageUrl: song.coverUrl,
+    fallbackImageUrl: imageUrl(song.id),
   };
 }
 
@@ -32,7 +34,7 @@ function playlistToCardItem(playlist: Playlist): CardSectionItem {
     id: playlist.id,
     title: playlist.name,
     subtitle: playlist.authorName,
-    imageUrl: `https://picsum.photos/seed/${playlist.id}/300/300`,
+    imageUrl: imageUrl(playlist.id),
   };
 }
 

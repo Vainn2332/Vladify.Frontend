@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 interface SearchDataProps {
   id: string;
   imageUrl: string;
+  fallbackImageUrl?: string;
   title: string;
   subtitle?: string;
   description?: string;
@@ -72,6 +73,7 @@ function SearchWrapper({
 export function SearchData({
   id,
   imageUrl,
+  fallbackImageUrl,
   title,
   subtitle,
   description,
@@ -107,7 +109,12 @@ export function SearchData({
           onCloseMenu={onCloseMenu}
           onCloseSearch={onCloseSearch}
         >
-          <CoverImage alt="song image" url={imageUrl} size="xs" />
+          <CoverImage
+            alt="song image"
+            url={imageUrl}
+            fallbackUrl={fallbackImageUrl}
+            size="xs"
+          />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-bold">{title}</span>
             {subtitle && (

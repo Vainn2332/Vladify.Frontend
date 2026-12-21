@@ -10,8 +10,7 @@ import type { SearchResult } from "../../api/search/searchResult";
 import { SONG_STATUS } from "../../api/song/songStatus";
 import type { Song, SongSearchResult } from "../../api/song/song";
 import { usePlayerActions } from "../Layout/Player/hooks/usePlayerActions";
-
-const imageUrl = (id: string) => `https://picsum.photos/seed/${id}/300/300`;
+import { imageUrl } from "../../utils/imageUrl";
 
 const mapSearchSongResultToSong = (result: SongSearchResult): Song => ({
   id: result.id,
@@ -98,7 +97,8 @@ export function SearchResult({
           <SearchData
             key={song.id}
             id={song.id}
-            imageUrl={imageUrl(song.id)}
+            imageUrl={song.coverUrl}
+            fallbackImageUrl={imageUrl(song.id)}
             title={song.title}
             subtitle={song.author}
             description="song"

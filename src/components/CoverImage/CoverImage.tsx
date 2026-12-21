@@ -1,5 +1,6 @@
 interface CoverImageProps extends React.ComponentProps<"img"> {
   url: string;
+  fallbackUrl?: string;
   className?: string;
   size?: "xs" | "sm" | "md" | "lg";
   alt: string;
@@ -14,6 +15,7 @@ const sizes = {
 
 export function CoverImage({
   url,
+  fallbackUrl,
   className,
   size = "md",
   alt,
@@ -29,7 +31,14 @@ export function CoverImage({
         alt={alt}
         className="h-full w-full object-cover"
         onError={(e) => {
-          e.currentTarget.style.display = "none";
+          const img = e.currentTarget;
+
+          if (fallbackUrl && img.getAttribute("src") !== fallbackUrl) {
+            img.src = fallbackUrl;
+            return;
+          }
+
+          img.style.display = "none";
         }}
         {...props}
       ></img>

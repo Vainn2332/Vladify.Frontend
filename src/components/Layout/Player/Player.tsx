@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { IconButton } from "../../Buttons/IconButton";
 import { CoverImage } from "../../CoverImage/CoverImage";
+import { imageUrl } from "../../../utils/imageUrl";
 import { formatSeconds } from "../../../utils/formatDuration";
 import { usePlayerActions } from "./hooks/usePlayerActions";
 import { usePlayerState } from "./hooks/usePlayerState";
@@ -56,6 +57,7 @@ export function Player() {
               <CoverImage
                 alt="track cover"
                 url={currentSong.coverUrl}
+                fallbackUrl={imageUrl(currentSong.id)}
                 className="w-full sm:w-full"
               />
             </div>

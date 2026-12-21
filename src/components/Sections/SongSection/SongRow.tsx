@@ -5,6 +5,7 @@ import type { Song } from "../../../api/song/song";
 import { IconButton } from "../../Buttons/IconButton";
 import { formatDuration } from "../../../utils/formatDuration";
 import { CoverImage } from "../../CoverImage/CoverImage";
+import { imageUrl } from "../../../utils/imageUrl";
 import { SongStatusDot } from "../../SongStatusDot/SongStatusDot";
 import {
   SongContextMenu,
@@ -64,7 +65,12 @@ export function SongRow({
         <td className="p-2 text-center">{index + 1}</td>
         <td className="p-2 pl-0">
           <div className="flex items-center gap-2 sm:gap-3">
-            <CoverImage alt="song cover" url={song.coverUrl} size="xs" />
+            <CoverImage
+              alt="song cover"
+              url={song.coverUrl}
+              fallbackUrl={imageUrl(song.id)}
+              size="xs"
+            />
             <div className="overflow-hidden">
               <p className="truncate font-bold">{song.title}</p>
               <p className="text-secondary truncate">{song.author}</p>

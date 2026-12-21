@@ -12,6 +12,7 @@ export interface CardSectionItem {
   title: string;
   subtitle?: string;
   imageUrl: string;
+  fallbackImageUrl?: string;
 }
 
 interface CardSectionProps {
@@ -102,6 +103,7 @@ export function CardSection({
                 title={item.title}
                 subtitle={item.subtitle}
                 imageUrl={item.imageUrl}
+                fallbackImageUrl={item.fallbackImageUrl}
                 linkUrl={linkTemplate?.(item)}
                 onClick={onItemClick ? () => onItemClick(item) : undefined}
               />

@@ -6,16 +6,25 @@ export interface CardProps {
   title: string;
   subtitle?: string;
   imageUrl: string;
+  fallbackImageUrl?: string;
   linkUrl?: string;
   onClick?: () => void;
 }
 
-export function Card({ title, subtitle, imageUrl, linkUrl, onClick }: CardProps) {
+export function Card({
+  title,
+  subtitle,
+  imageUrl,
+  fallbackImageUrl,
+  linkUrl,
+  onClick,
+}: CardProps) {
   const content = (
     <>
       <CoverImage
         alt="card image"
         url={imageUrl}
+        fallbackUrl={fallbackImageUrl}
         className="mb-2 w-full sm:w-full"
       />
       <p className="card__title">{title}</p>

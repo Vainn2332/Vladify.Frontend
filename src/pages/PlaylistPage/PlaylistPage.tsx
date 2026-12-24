@@ -9,7 +9,7 @@ import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { playlistMutations } from "../../api/playlist/playlistMutations";
 import { songMutations } from "../../api/song/songMutations";
 import type { Song } from "../../api/song/song";
-import { HEADER_IMAGE_URL } from "../../constants/urls";
+import { imageUrl } from "../../utils/imageUrl";
 import { useInfiniteSongs } from "../../hooks/useInfiniteSongs";
 import { InfiniteListFooter } from "../../components/Sections/InfiniteListFooter/InfiniteListFooter";
 import { usePlayerActions } from "../../components/Layout/Player/hooks/usePlayerActions";
@@ -85,7 +85,7 @@ function PlaylistPageContent({ playlistId }: PlaylistPageContentProps) {
   return (
     <>
       <PlaylistHeader
-        headerImage={HEADER_IMAGE_URL}
+        headerImage={imageUrl(playlistId)}
         headerName={data.name}
         metadata={
           <div className="list-inside list-disc">
